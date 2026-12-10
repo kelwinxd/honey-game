@@ -10,8 +10,10 @@ As páginas 5 e 6 trazem o progresso, os problemas já resolvidos e os próximos
 - Unity 2022.3.20f1. Pacote `com.coplaydev.unity-mcp` instalado via `Packages/manifest.json` (#main).
 - uv 0.13.14, Python 3.11.9/3.12.2 e Git estão OK. A janela MCP Setup mostra todos os requisitos em verde.
 - Repositório: github.com/kelwinxd/honey-game (branch main).
-- Falta: Configure no Unity (Window > MCP for Unity), status Connected, `/mcp` e o teste do cubo
-  ("crie um cubo chamado TesteCubo na cena e posicione em 0, 1, 0"). Depois vem a Fase 2 (protótipo 2D).
+- Fase 1 concluída: o MCP está conectado ao Claude Code e o teste do cubo passou (cubo apagado depois).
+- Fase 2 (protótipo 2D) em andamento, em `Assets/Scenes/Prototipo2D.unity`. Etapas: cena com chão,
+  personagem e câmera seguindo; PlayerController (andar e pular); coletável e score; inimigo e game over.
+- Scripts do jogo em `Assets/Scripts` (assembly `Game`); testes Edit Mode em `Assets/Tests/EditMode`.
 
 ## Armadilhas deste computador
 - Os certificados TLS são interceptados (provavelmente por um antivírus ou proxy). Já foram configurados:

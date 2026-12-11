@@ -1,0 +1,129 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using StarterAssets;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+#if UNITY_EDITOR
+using UnityEditor.SceneManagement;
+#endif
+
+// Testes da etapa 4: esconder embaixo da cama e dentro do armário.
+public class EsconderTests
+{
+    const string CaminhoDaCena = "Assets/Scenes/AndarDeCima.unity";
+
+    GameObject player;
+    CharacterController controller;
+    FirstPersonController controle;
+    Interacao interacao;
+    Esconder esconder;
+    Transform olhos;
+
+    [UnitySetUp]
+    public IEnumerator CarregarCena()
+    {
+#if UNITY_EDITOR
+        yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+            CaminhoDaCena, new LoadSceneParameters(LoadSceneMode.Single));
+#endif
+        player = GameObject.FindWithTag("Player");
+        controller = player.GetComponent<CharacterController>();
+        controle = player.GetComponent<FirstPersonController>();
+        interacao = player.GetComponent<Interacao>();
+        esconder = player.GetComponent<Esconder>();
+        olhos = player.transform.Find("PlayerCameraRoot");
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator EscondeEmbaixoDaCamaEVolta()
+    {
+        yield return EntrarESair("Cama", new Vector3(2f, 0.17f, 1f), new Vector3(1.3f, 0.6f, 1f),
+            new Bounds(new Vector3(0.85f, 0.25f, 1.2f), new Vector3(1.1f, 0.5f, 1.8f)));
+    }
+
+    [UnityTest]
+    public IEnumerator EscondeNoArmarioEVolta()
+    {
+        yield return EntrarESair("Armario", new Vector3(0.8f, 0.17f, 4.2f), new Vector3(0.8f, 1f, 5.3f),
+            new Bounds(new Vector3(0.8f, 1f, 5.575f), new Vector3(1.4f, 2f, 0.65f)));
+    }
+
+    [UnityTest]
+    public IEnumerator EscondidaOOlharTemLimite()
+    {
+        var cama = Achar("Cama");
+        Colocar(new Vector3(2f, 0.17f, 1f));
+        esconder.Entrar(cama);
+        yield return new WaitForSeconds(0.9f);
+
+        var entrada = player.GetComponent<StarterAssetsInputs>();
+        for (int i = 0; i < 30; i++)
+        {
+            entrada.look = new Vector2(40f, 40f); // mouse puxado com força
+            yield return null;
+        }
+        entrada.look = Vector2.zero;
+
+        float angulo = Quaternion.Angle(olhos.rotation, cama.OlhosEscondidos.rotation);
+        Assert.Greater(angulo, 10f, "O olhar nem se mexeu: o teste não provou nada.");
+        Assert.Less(angulo, cama.GiroMaximo + cama.InclinacaoMaxima, "O olhar passou do limite.");
+    }
+
+    [UnityTest]
+    public IEnumerator DepoisDeMoverOTravesseiroACamaAindaEsconde()
+    {
+        var travesseiro = Object.FindObjectOfType<MoverAoInteragir>();
+        controle.enabled = false;
+        Colocar(new Vector3(1.9f, 0.17f, 1.3f));
+        travesseiro.Interagir(interacao);
+        yield return new WaitForSeconds(0.6f);
+
+        olhos.LookAt(travesseiro.GetComponent<Renderer>().bounds.center);
+        yield return new WaitForFixedUpdate();
+        yield return null;
+        Assert.AreSame(Achar("Cama"), interacao.Alvo);
+    }
+
+    IEnumerator EntrarESair(string nome, Vector3 pe, Vector3 mira, Bounds dentro)
+    {
+        var lugar = Achar(nome);
+        Colocar(pe);
+        controle.enabled = false;
+        olhos.LookAt(mira);
+        yield return null;
+
+        Assert.AreSame(lugar, interacao.Alvo, $"Não dá para se esconder em {nome}.");
+        interacao.TentarInteragir();
+        Assert.IsFalse(esconder.Escondida, "Ficou escondida antes de terminar de entrar.");
+        yield return new WaitForSeconds(0.9f);
+
+        Assert.IsTrue(esconder.Escondida);
+        Assert.IsTrue(dentro.Contains(olhos.position), $"Os olhos ficaram fora: {olhos.position}");
+        Assert.IsFalse(controller.enabled, "Ainda consegue andar escondida.");
+        Assert.AreEqual("sair", interacao.Alvo.Acao);
+
+        interacao.TentarInteragir();
+        yield return new WaitForSeconds(0.9f);
+        Assert.IsFalse(esconder.Escondida);
+        Assert.Less(Vector3.Distance(player.transform.position, pe), 0.1f, "Não voltou para o mesmo lugar.");
+        Assert.IsTrue(controller.enabled && controle.enabled, "Não voltou a andar.");
+    }
+
+    Esconderijo Achar(string nome)
+    {
+        var achado = Object.FindObjectsOfType<Esconderijo>().FirstOrDefault(e => e.name == nome);
+        Assert.IsNotNull(achado, $"Não achei o esconderijo {nome}.");
+        return achado;
+    }
+
+    void Colocar(Vector3 posicao)
+    {
+        controller.enabled = false;
+        player.transform.position = posicao;
+        controller.enabled = true;
+        Physics.SyncTransforms();
+    }
+}

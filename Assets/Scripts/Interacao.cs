@@ -14,6 +14,8 @@ public class Interacao : MonoBehaviour
     string aviso = "";
 
     public IInteragivel Alvo { get; private set; }
+    public IInteragivel AlvoFixo { get; set; } // usado no lugar da mira (ex.: escondida)
+    public bool Travada { get; set; }          // true durante animações: ignora a tecla E
     public string Aviso => Time.time < avisoAte ? aviso : "";
 
     void OnEnable() => tecla.Enable();
@@ -42,6 +44,9 @@ public class Interacao : MonoBehaviour
 
     IInteragivel Procurar()
     {
+        if (Travada) return null;
+        if (AlvoFixo != null) return AlvoFixo;
+
         // 1º: raio fino, exatamente no centro da tela.
         if (Physics.Raycast(olhos.position, olhos.forward, out RaycastHit batida,
                             alcance, camadas, QueryTriggerInteraction.Ignore))
@@ -62,7 +67,9 @@ public class Interacao : MonoBehaviour
     static IInteragivel PegarInteragivel(RaycastHit batida)
     {
         // InParent: o colisor pode estar num filho (a folha) e o script no pai (a dobradiça).
-        var achado = batida.collider.GetComponentInParent<IInteragivel>();
-        return achado != null && achado.Acao != "" ? achado : null;
+        // Do mais próximo ao mais distante, fica com o primeiro que tem algo a fazer agora.
+        foreach (var achado in batida.collider.GetComponentsInParent<IInteragivel>())
+            if (achado.Acao != "") return achado;
+        return null;
     }
 }

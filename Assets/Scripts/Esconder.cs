@@ -1,0 +1,113 @@
+using System.Collections;
+using StarterAssets;
+using UnityEngine;
+
+// Fica na jogadora. Leva a câmera para dentro do esconderijo e de volta.
+public class Esconder : MonoBehaviour
+{
+    [SerializeField] Transform olhos;
+    [SerializeField] Collider corpo; // cápsula visual, que também tem colisor
+    [SerializeField] float segundos = 0.6f;
+
+    Interacao interacao;
+    FirstPersonController controle;
+    CharacterController controller;
+    StarterAssetsInputs entrada;
+
+    Esconderijo lugar;
+    bool movendo;
+    float giro, inclinacao;
+
+    // De onde ela veio, para voltar exatamente ao mesmo ponto.
+    Vector3 posicaoAntes;
+    Quaternion rotacaoAntes, olharAntes;
+
+    // O Homem vai consultar isto na próxima etapa.
+    public bool Escondida => lugar != null && !movendo;
+    public Esconderijo Lugar => lugar;
+
+    void Awake()
+    {
+        interacao = GetComponent<Interacao>();
+        controle = GetComponent<FirstPersonController>();
+        controller = GetComponent<CharacterController>();
+        entrada = GetComponent<StarterAssetsInputs>();
+    }
+
+    void LateUpdate()
+    {
+        if (!Escondida) return;
+
+        // Olhar em volta, mas com limite: ela está num lugar apertado.
+        giro = Mathf.Clamp(giro + entrada.look.x * controle.RotationSpeed, -lugar.GiroMaximo, lugar.GiroMaximo);
+        inclinacao = Mathf.Clamp(inclinacao + entrada.look.y * controle.RotationSpeed,
+                                 -lugar.InclinacaoMaxima, lugar.InclinacaoMaxima);
+        olhos.rotation = lugar.OlhosEscondidos.rotation * Quaternion.Euler(inclinacao, giro, 0f);
+    }
+
+    public void Entrar(Esconderijo novo)
+    {
+        if (movendo || lugar != null) return;
+
+        posicaoAntes = transform.position;
+        rotacaoAntes = transform.rotation;
+        olharAntes = olhos.localRotation;
+
+        Controlar(false);
+        lugar = novo;
+        lugar.Ocupado = true;
+        giro = inclinacao = 0f;
+
+        // Os olhos ficam acima dos pés: desconta essa altura para acertar a câmera.
+        Transform alvo = lugar.OlhosEscondidos;
+        Quaternion corpoFim = Quaternion.Euler(0f, alvo.eulerAngles.y, 0f);
+        Vector3 fim = alvo.position - corpoFim * olhos.localPosition;
+        StartCoroutine(Mover(fim, corpoFim, Quaternion.Inverse(corpoFim) * alvo.rotation, false));
+    }
+
+    public void Sair()
+    {
+        if (!Escondida) return;
+        StartCoroutine(Mover(posicaoAntes, rotacaoAntes, olharAntes, true));
+    }
+
+    IEnumerator Mover(Vector3 posicao, Quaternion rotacao, Quaternion olhar, bool saindo)
+    {
+        movendo = true;
+        interacao.Travada = true;
+        Vector3 p = transform.position;
+        Quaternion r = transform.rotation, o = olhos.localRotation;
+
+        for (float t = 0f; t < 1f; t += Time.deltaTime / segundos)
+        {
+            float s = Mathf.SmoothStep(0f, 1f, t);
+            transform.SetPositionAndRotation(Vector3.Lerp(p, posicao, s), Quaternion.Slerp(r, rotacao, s));
+            olhos.localRotation = Quaternion.Slerp(o, olhar, s);
+
+            // Seno de 0 a 180 graus: sobe e desce. As portas abrem e fecham na passagem.
+            lugar.AbrirFolhas(Mathf.Sin(t * Mathf.PI));
+            yield return null;
+        }
+        transform.SetPositionAndRotation(posicao, rotacao);
+        olhos.localRotation = olhar;
+        lugar.AbrirFolhas(0f);
+
+        if (saindo)
+        {
+            lugar.Ocupado = false;
+            lugar = null;
+            Controlar(true);
+        }
+        interacao.AlvoFixo = lugar; // escondida, a tecla E sempre serve para sair
+        interacao.Travada = false;
+        movendo = false;
+    }
+
+    void Controlar(bool ligado)
+    {
+        controller.enabled = ligado;
+        controle.enabled = ligado;
+        corpo.enabled = ligado;
+        entrada.jump = false; // esquece um pulo apertado lá dentro
+    }
+}

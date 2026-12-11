@@ -12,6 +12,12 @@ public class Porta : MonoBehaviour, IInteragivel
     [SerializeField] BoxCollider folha;
     [SerializeField] LayerMask camadaDaJogadora = 1 << 8;
 
+    [Header("Sons")]
+    [SerializeField] EmissorDeSom emissor;
+    [SerializeField] AudioClip somAbrir;
+    [SerializeField] AudioClip somFechar;
+    [SerializeField] AudioClip somTrancada;
+
     bool movendo;
 
     public bool Aberta { get; private set; }
@@ -30,6 +36,7 @@ public class Porta : MonoBehaviour, IInteragivel
         if (jogador == null) return false;
         if (!jogador.GetComponent<Inventario>().Tem(chave))
         {
+            TocarSom(somTrancada);
             jogador.Avisar("Está trancado. A chave deve estar em algum lugar aqui em cima");
             return false;
         }
@@ -41,6 +48,7 @@ public class Porta : MonoBehaviour, IInteragivel
     {
         movendo = true;
         Aberta = !Aberta;
+        if (Aberta) TocarSom(somAbrir); // o trinco faz barulho no começo
 
         // Sem colisão durante o giro, para a porta não empurrar nem prender a menina.
         folha.enabled = false;
@@ -54,11 +62,17 @@ public class Porta : MonoBehaviour, IInteragivel
             yield return null;
         }
         transform.localRotation = fim;
+        if (!Aberta) TocarSom(somFechar); // a batida só acontece quando a folha encosta
 
         // Só volta a ser sólida quando a menina sair de dentro dela.
         while (JogadoraNoCaminho()) yield return null;
         folha.enabled = true;
         movendo = false;
+    }
+
+    void TocarSom(AudioClip som)
+    {
+        if (emissor != null) emissor.Tocar(som);
     }
 
     bool JogadoraNoCaminho()

@@ -11,6 +11,11 @@ public class Esconderijo : MonoBehaviour, IInteragivel
     [SerializeField] Transform[] folhas;        // portas que abrem na passagem (opcional)
     [SerializeField] float anguloDasFolhas = 70f;
 
+    [Header("Sons (opcionais)")]
+    [SerializeField] EmissorDeSom emissor;
+    [SerializeField] AudioClip somAbrir;
+    [SerializeField] AudioClip somFechar;
+
     public Transform OlhosEscondidos => olhosEscondidos;
     public float GiroMaximo => giroMaximo;
     public float InclinacaoMaxima => inclinacaoMaxima;
@@ -23,6 +28,15 @@ public class Esconderijo : MonoBehaviour, IInteragivel
         var esconder = jogador.GetComponent<Esconder>();
         if (Ocupado) esconder.Sair();
         else esconder.Entrar(this);
+    }
+
+    // O script Esconder chama no começo e no fim da passagem, tanto ao entrar quanto ao sair.
+    public void ComecarPassagem() => TocarSom(somAbrir);
+    public void TerminarPassagem() => TocarSom(somFechar);
+
+    void TocarSom(AudioClip som)
+    {
+        if (emissor != null) emissor.Tocar(som);
     }
 
     // abertura: 0 = fechado, 1 = aberto. As duas folhas giram para lados opostos.

@@ -77,6 +77,7 @@ public class Esconder : MonoBehaviour
         interacao.Travada = true;
         Vector3 p = transform.position;
         Quaternion r = transform.rotation, o = olhos.localRotation;
+        lugar.ComecarPassagem();
 
         for (float t = 0f; t < 1f; t += Time.deltaTime / segundos)
         {
@@ -91,6 +92,7 @@ public class Esconder : MonoBehaviour
         transform.SetPositionAndRotation(posicao, rotacao);
         olhos.localRotation = olhar;
         lugar.AbrirFolhas(0f);
+        lugar.TerminarPassagem();
 
         if (saindo)
         {

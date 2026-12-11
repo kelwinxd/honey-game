@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Escurece a tela quando a menina chega à escada e deixa recomeçar com R.
+// Escurece a tela quando a menina sai da casa e deixa recomeçar com R.
 public class TelaFinal : MonoBehaviour
 {
     [SerializeField] CanvasGroup painel;

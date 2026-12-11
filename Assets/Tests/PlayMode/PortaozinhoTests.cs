@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 using UnityEditor.SceneManagement;
 #endif
 
-// Testes da etapa 3: caixinha de música, chave, portãozinho e chegada à escada.
+// Testes da etapa 3: caixinha de música, chave, portãozinho e tela final.
 public class PortaozinhoTests
 {
     const string CaminhoDaCena = "Assets/Scenes/AndarDeCima.unity";
@@ -39,8 +39,8 @@ public class PortaozinhoTests
     [UnityTest]
     public IEnumerator SemChaveOPortaozinhoNaoAbre()
     {
-        Colocar(7.3f, 4f);
-        olhos.LookAt(new Vector3(7.3f, 0.6f, 5f));
+        Colocar(7.3f, 2.2f);
+        olhos.LookAt(new Vector3(7.3f, 0.6f, 3.2f));
         yield return null;
 
         Assert.AreSame(portaozinho, interacao.Alvo);
@@ -84,24 +84,29 @@ public class PortaozinhoTests
     }
 
     [UnityTest]
-    public IEnumerator ComAChaveElaChegaAEscadaEPodeRecomecar()
+    public IEnumerator ComAChaveElaAbreOPortaoSaiDaCasaEPodeRecomecar()
     {
         var tela = Object.FindObjectOfType<TelaFinal>();
         inventario.Guardar(TipoDeItem.ChaveDoPortaozinho);
 
-        Colocar(7.2f, 3.6f);
+        Colocar(7.2f, 2f);
         portaozinho.Interagir(interacao);
         yield return new WaitForSeconds(1.2f);
         Assert.IsTrue(portaozinho.Aberta);
         Assert.IsFalse(tela.Ativa, "A tela final apareceu cedo demais.");
 
+        // A descida da escada é testada em TerreoTests: aqui ela já começa perto da porta da frente.
+        Colocar(8.05f, 1.5f, -2.83f);
+        Object.FindObjectsOfType<Porta>().First(p => p.name == "Porta_Frente").Interagir(interacao);
+        yield return new WaitForSeconds(1.2f);
+        Assert.IsFalse(tela.Ativa, "A tela final apareceu antes de ela sair.");
         for (int i = 0; i < 50; i++)
         {
-            controller.Move(Vector3.forward * 0.05f);
+            controller.Move(Vector3.back * 0.05f);
             yield return null;
         }
         yield return new WaitForSeconds(0.1f); // gatilhos disparam no passo da física
-        Assert.IsTrue(tela.Ativa, $"Não chegou à escada. Parou em {player.transform.position}.");
+        Assert.IsTrue(tela.Ativa, $"Não saiu pela porta da frente. Parou em {player.transform.position}.");
 
         tela.Recomecar();
         yield return null;
@@ -122,10 +127,10 @@ public class PortaozinhoTests
         portaozinho = Object.FindObjectsOfType<Porta>().First(p => p.name == "Porta_Portaozinho");
     }
 
-    void Colocar(float x, float z)
+    void Colocar(float x, float z, float y = 0.17f)
     {
         controller.enabled = false;
-        player.transform.position = new Vector3(x, 0.17f, z);
+        player.transform.position = new Vector3(x, y, z);
         controller.enabled = true;
         Physics.SyncTransforms();
     }

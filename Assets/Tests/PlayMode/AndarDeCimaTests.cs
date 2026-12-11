@@ -66,19 +66,19 @@ public class AndarDeCimaTests
     [UnityTest]
     public IEnumerator PortaozinhoFechadoBloqueiaAEscada()
     {
-        yield return Teleportar(7.35f, 3.5f);
+        yield return Teleportar(7.35f, 1.5f);
         yield return Andar(Vector3.forward, 3f);
 
         Vector3 pos = player.transform.position;
-        Assert.Greater(pos.z, 4f, "A menina nem se mexeu: o teste não provou nada.");
-        Assert.Less(pos.z, 5f, "A menina atravessou o portãozinho.");
+        Assert.Greater(pos.z, 2.3f, "A menina nem se mexeu: o teste não provou nada.");
+        Assert.Less(pos.z, 3.2f, "A menina atravessou o portãozinho.");
         Assert.Greater(pos.y, -0.1f, "A menina caiu na escada.");
     }
 
     [UnityTest]
-    public IEnumerator GuardaCorpoNaoDeixaCairNaEscada()
+    public IEnumerator GuardaCorpoNaoDeixaCairNaEscada([Values(4f, 6f)] float z)
     {
-        yield return Teleportar(5.5f, 6f);
+        yield return Teleportar(5.5f, z);
         yield return Andar(Vector3.right, 3f);
 
         Vector3 pos = player.transform.position;

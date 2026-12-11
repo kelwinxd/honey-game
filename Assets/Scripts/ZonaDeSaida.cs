@@ -1,7 +1,8 @@
 using UnityEngine;
 
-// Zona invisível na escada (colisor com "Is Trigger"): avisa quando a menina entra nela.
-public class ChegadaNaEscada : MonoBehaviour
+// Zona invisível do lado de fora da porta da frente (colisor com "Is Trigger"):
+// quando a menina entra nela, a fuga terminou.
+public class ZonaDeSaida : MonoBehaviour
 {
     [SerializeField] TelaFinal telaFinal;
 

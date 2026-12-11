@@ -4,6 +4,9 @@ using UnityEngine;
 // Fica no objeto da dobradiça. Girar a dobradiça gira a folha da porta junto.
 public class Porta : MonoBehaviour, IInteragivel
 {
+    [SerializeField] string nome = "a porta";
+    [SerializeField] bool trancada;
+    [SerializeField] TipoDeItem chave = TipoDeItem.ChaveDoPortaozinho;
     [SerializeField] float anguloAberta = 90f;
     [SerializeField] float segundos = 0.7f;
     [SerializeField] BoxCollider folha;
@@ -12,11 +15,26 @@ public class Porta : MonoBehaviour, IInteragivel
     bool movendo;
 
     public bool Aberta { get; private set; }
-    public string Acao => movendo ? "" : Aberta ? "fechar a porta" : "abrir a porta";
+    public bool Trancada => trancada;
+    public string Acao => movendo ? "" : (Aberta ? "fechar " : "abrir ") + nome;
 
     public void Interagir(Interacao jogador)
     {
-        if (!movendo) StartCoroutine(Girar());
+        if (movendo) return;
+        if (trancada && !Destrancar(jogador)) return;
+        StartCoroutine(Girar());
+    }
+
+    bool Destrancar(Interacao jogador)
+    {
+        if (jogador == null) return false;
+        if (!jogador.GetComponent<Inventario>().Tem(chave))
+        {
+            jogador.Avisar("Está trancado. A chave deve estar em algum lugar aqui em cima");
+            return false;
+        }
+        trancada = false;
+        return true;
     }
 
     IEnumerator Girar()

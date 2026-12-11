@@ -1,34 +1,54 @@
 using UnityEngine;
 
-public enum TipoDeItem { Lanterna, Pilha }
+// Itens novos entram sempre no fim: a cena guarda o número, não o nome.
+public enum TipoDeItem { Lanterna, Pilha, ChaveDoPortaozinho }
 
 // Item que some da cena e vai para a jogadora.
 public class ItemColetavel : MonoBehaviour, IInteragivel
 {
     [SerializeField] TipoDeItem tipo;
 
-    public string Acao => tipo == TipoDeItem.Lanterna ? "pegar a lanterna" : "pegar a pilha";
+    public string Acao
+    {
+        get
+        {
+            switch (tipo)
+            {
+                case TipoDeItem.Lanterna: return "pegar a lanterna";
+                case TipoDeItem.Pilha: return "pegar a pilha";
+                default: return "pegar a chave";
+            }
+        }
+    }
 
     public void Interagir(Interacao jogador)
     {
+        if (Entregar(jogador)) gameObject.SetActive(false);
+    }
+
+    // Devolve false quando ela não pode usar o item agora: ele continua na cena.
+    bool Entregar(Interacao jogador)
+    {
         var lanterna = jogador.GetComponent<Lanterna>();
 
-        if (tipo == TipoDeItem.Lanterna)
+        switch (tipo)
         {
-            lanterna.Receber();
-            jogador.Avisar("Lanterna de brinquedo: aperte F para ligar");
-        }
-        else if (lanterna.PorPilha())
-        {
-            jogador.Avisar("Pilha nova na lanterna");
-        }
-        else
-        {
-            // Não gasta a pilha à toa: ela continua na cena.
-            jogador.Avisar(lanterna.TemLanterna ? "A pilha ainda está cheia" : "Preciso de uma lanterna primeiro");
-            return;
-        }
+            case TipoDeItem.Lanterna:
+                lanterna.Receber();
+                jogador.Avisar("Lanterna de brinquedo: aperte F para ligar");
+                return true;
 
-        gameObject.SetActive(false);
+            case TipoDeItem.Pilha:
+                bool usou = lanterna.PorPilha();
+                jogador.Avisar(usou ? "Pilha nova na lanterna"
+                    : lanterna.TemLanterna ? "A pilha ainda está cheia"
+                    : "Preciso de uma lanterna primeiro");
+                return usou;
+
+            default:
+                jogador.GetComponent<Inventario>().Guardar(tipo);
+                jogador.Avisar("A chave do portãozinho!");
+                return true;
+        }
     }
 }

@@ -45,7 +45,12 @@ public class AndarDeCimaTests
     [UnityTest]
     public IEnumerator DaParaEntrarEmTodosOsComodos()
     {
+        // As portas começam fechadas: abre todas antes de andar.
+        foreach (var porta in Object.FindObjectsOfType<Porta>()) porta.Interagir(null);
+        yield return new WaitForSeconds(1f);
+
         // Cada ponto é (x, z) na planta. A menina anda em linha reta de um ao outro.
+        yield return IrAte(2.2f, 3.5f, "quarto, contornando a porta aberta");
         yield return IrAte(3.2f, 3.5f, "porta do quarto");
         yield return IrAte(5.5f, 3.5f, "corredor");
         yield return IrAte(5.5f, 2.5f, "corredor, em frente aos brinquedos");

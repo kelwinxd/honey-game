@@ -2,9 +2,9 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// A mão esquerda da menina: abre maçanetas, pega coisas pequenas e segura o ursinho.
+// A mão esquerda da menina: abre maçanetas e janelas, pega coisas pequenas e segura o ursinho.
 // Só aparece enquanto está fazendo alguma coisa. Com o ursinho, ela está ocupada:
-// portas e itens funcionam do mesmo jeito, só que sem a animação.
+// portas, janelas e itens funcionam do mesmo jeito, só que sem a animação.
 public class MaoEsquerda : MonoBehaviour
 {
     [SerializeField] Transform olhos;   // a câmera
@@ -16,6 +16,10 @@ public class MaoEsquerda : MonoBehaviour
     [SerializeField] float ritmoDaPorta = 1.8f; // 1 = velocidade original da animação
     [SerializeField] Vector3 macanetaNoClipe = new Vector3(-0.05f, -0.09f, 0.5f); // vista da câmera
     [SerializeField] Vector2 ajusteMaximo = new Vector2(0.15f, 0.06f); // mais que isto mostra o corte do braço
+
+    [Header("Janelas")]
+    [SerializeField] Vector3 puxadorAoAbrir = new Vector3(-0.04f, -0.1f, 0.51f);
+    [SerializeField] Vector3 puxadorAoFechar = new Vector3(-0.04f, 0.03f, 0.51f);
 
     [Header("Jogar o ursinho")]
     [SerializeField] InputAction jogar = new InputAction("Jogar", InputActionType.Button, "<Mouse>/leftButton");
@@ -47,25 +51,35 @@ public class MaoEsquerda : MonoBehaviour
         estavaPreso = preso;
     }
 
-    // ---------- Portas ----------
+    // ---------- Portas e janelas ----------
 
-    // Devolvem quantos segundos faltam para a mão mexer na maçaneta (0 = sem animação).
-    public float AbrirMacaneta(Vector3 macaneta) => NaMacaneta("AbrirMacaneta", macaneta, 20f, 38f);
-    public float ForcarMacaneta(Vector3 macaneta) => NaMacaneta("MacanetaTrancada", macaneta, 14f, 34f);
+    // Devolvem quantos segundos faltam para a mão mexer na coisa (0 = sem animação).
+    public float AbrirMacaneta(Vector3 macaneta) =>
+        Alcancar("AbrirMacaneta", macaneta, macanetaNoClipe, ritmoDaPorta, 20f, 38f);
+    public float ForcarMacaneta(Vector3 macaneta) =>
+        Alcancar("MacanetaTrancada", macaneta, macanetaNoClipe, ritmoDaPorta, 14f, 34f);
 
-    float NaMacaneta(string clipe, Vector3 macaneta, float quadro, float total)
+    // A janela toca no mesmo ritmo que a mão, para as duas andarem juntas.
+    public float AbrirJanela(Vector3 puxador, float ritmo) =>
+        Alcancar("AbrirJanela", puxador, puxadorAoAbrir, ritmo, 4f, 35f);
+    public float FecharJanela(Vector3 puxador, float ritmo) =>
+        Alcancar("FecharJanela", puxador, puxadorAoFechar, ritmo, 8f, 31f, 0f); // o braço já está no alto
+
+    // noClipe: onde a mão segura na animação, visto da câmera. quadro: quando a coisa começa a mexer.
+    float Alcancar(string clipe, Vector3 coisa, Vector3 noClipe, float ritmo, float quadro, float total,
+                   float subirAte = 1f)
     {
         if (!Livre) return 0f;
 
         // A animação é sempre igual, a 50 cm dos olhos. Acha o ponto dessa distância que, na tela,
-        // cobre a maçaneta, e desloca a mão até lá (sem exagerar).
-        Vector3 vista = olhos.InverseTransformPoint(macaneta);
-        Vector3 naTela = vista * (macanetaNoClipe.z / Mathf.Max(vista.z, 0.1f));
-        Vector3 falta = naTela - macanetaNoClipe;
-        Vector3 ajuste = new Vector3(Limitar(falta.x, ajusteMaximo.x), Limitar(falta.y, ajusteMaximo.y), 0f);
-        Mostrar(clipe, ritmoDaPorta, ajuste);
-        StartCoroutine(GuardarDepois(Segundos(total) / ritmoDaPorta));
-        return Segundos(quadro) / ritmoDaPorta;
+        // cobre a coisa, e desloca a mão até lá (sem exagerar).
+        Vector3 vista = olhos.InverseTransformPoint(coisa);
+        Vector3 naTela = vista * (noClipe.z / Mathf.Max(vista.z, 0.1f));
+        Vector3 falta = naTela - noClipe;
+        Vector3 ajuste = new Vector3(Limitar(falta.x, ajusteMaximo.x), Mathf.Min(Limitar(falta.y, ajusteMaximo.y), subirAte), 0f);
+        Mostrar(clipe, ritmo, ajuste);
+        StartCoroutine(GuardarDepois(Segundos(total) / ritmo));
+        return Segundos(quadro) / ritmo;
     }
 
     static float Limitar(float valor, float maximo) => Mathf.Clamp(valor, -maximo, maximo);

@@ -28,6 +28,7 @@ public class PortaozinhoTests
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
             CaminhoDaCena, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
+        CenaDeTeste.SemHomem();
         Buscar();
         player.GetComponent<FirstPersonController>().enabled = false;
         yield return null;

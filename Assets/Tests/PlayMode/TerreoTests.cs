@@ -26,6 +26,7 @@ public class TerreoTests
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
             CaminhoDaCena, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
+        CenaDeTeste.SemHomem();
         player = GameObject.FindWithTag("Player");
         controller = player.GetComponent<CharacterController>();
         comandos = player.GetComponent<StarterAssetsInputs>();

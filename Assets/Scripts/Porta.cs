@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.AI;
 
 // Fica no objeto da dobradiça. Girar a dobradiça gira a folha da porta junto.
 public class Porta : MonoBehaviour, IInteragivel
@@ -10,6 +11,7 @@ public class Porta : MonoBehaviour, IInteragivel
     [SerializeField] float anguloAberta = 90f;
     [SerializeField] float segundos = 0.7f;
     [SerializeField] BoxCollider folha;
+    [SerializeField] NavMeshObstacle obstaculo; // aberta, o Homem dá a volta na folha
     [SerializeField] LayerMask camadaDaJogadora = 1 << 8;
 
     [Header("Sons")]
@@ -29,6 +31,12 @@ public class Porta : MonoBehaviour, IInteragivel
         if (movendo) return;
         if (trancada && !Destrancar(jogador)) return;
         StartCoroutine(Girar());
+    }
+
+    // O Homem usa este: só abre, nunca fecha.
+    public void Abrir()
+    {
+        if (!movendo && !trancada && !Aberta) StartCoroutine(Girar());
     }
 
     bool Destrancar(Interacao jogador)
@@ -52,6 +60,7 @@ public class Porta : MonoBehaviour, IInteragivel
 
         // Sem colisão durante o giro, para a porta não empurrar nem prender a menina.
         folha.enabled = false;
+        if (obstaculo != null) obstaculo.enabled = false;
 
         Quaternion inicio = transform.localRotation;
         Quaternion fim = Quaternion.Euler(0f, Aberta ? anguloAberta : 0f, 0f);
@@ -62,6 +71,7 @@ public class Porta : MonoBehaviour, IInteragivel
             yield return null;
         }
         transform.localRotation = fim;
+        if (obstaculo != null) obstaculo.enabled = Aberta;
         if (!Aberta) TocarSom(somFechar); // a batida só acontece quando a folha encosta
 
         // Só volta a ser sólida quando a menina sair de dentro dela.

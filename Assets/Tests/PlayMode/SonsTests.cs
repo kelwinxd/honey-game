@@ -23,6 +23,7 @@ public class SonsTests
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
             CaminhoDaCena, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
+        CenaDeTeste.SemHomem();
         interacao = GameObject.FindWithTag("Player").GetComponent<Interacao>();
         yield return null;
     }

@@ -22,9 +22,11 @@ public class Esconder : MonoBehaviour
     Vector3 posicaoAntes;
     Quaternion rotacaoAntes, olharAntes;
 
-    // O Homem vai consultar isto na próxima etapa.
+    // O Homem consulta estes valores.
     public bool Escondida => lugar != null && !movendo;
     public Esconderijo Lugar => lugar;
+    public Vector3 PontoDeEntrada => posicaoAntes; // onde ela estava ao entrar no esconderijo
+    public Vector3 Olhos => olhos.position;
 
     void Awake()
     {
@@ -63,6 +65,12 @@ public class Esconder : MonoBehaviour
         Quaternion corpoFim = Quaternion.Euler(0f, alvo.eulerAngles.y, 0f);
         Vector3 fim = alvo.position - corpoFim * olhos.localPosition;
         StartCoroutine(Mover(fim, corpoFim, Quaternion.Inverse(corpoFim) * alvo.rotation, false));
+    }
+
+    // Vira a câmera aos poucos para um ponto (usado quando o Homem a pega).
+    public void OlharPara(Vector3 ponto, float quanto)
+    {
+        olhos.rotation = Quaternion.Slerp(olhos.rotation, Quaternion.LookRotation(ponto - olhos.position), quanto);
     }
 
     public void Sair()

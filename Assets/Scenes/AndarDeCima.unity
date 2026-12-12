@@ -1817,6 +1817,7 @@ GameObject:
   m_Component:
   - component: {fileID: 22019458}
   - component: {fileID: 22019459}
+  - component: {fileID: 22019460}
   m_Layer: 0
   m_Name: Porta_Portaozinho
   m_TagString: Untagged
@@ -1859,6 +1860,7 @@ MonoBehaviour:
   anguloAberta: 90
   segundos: 0.7
   folha: {fileID: 823550010}
+  obstaculo: {fileID: 823550011}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -1866,6 +1868,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: 55ff7e18bef82cc4d9b99cba399caec8, type: 3}
   somFechar: {fileID: 8300000, guid: 55ff7e18bef82cc4d9b99cba399caec8, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &22019460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22019457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &23547230
 GameObject:
   m_ObjectHideFlags: 0
@@ -6876,6 +6897,7 @@ GameObject:
   m_Component:
   - component: {fileID: 150328922}
   - component: {fileID: 150328923}
+  - component: {fileID: 150328924}
   m_Layer: 0
   m_Name: Porta_Frente
   m_TagString: Untagged
@@ -6919,6 +6941,7 @@ MonoBehaviour:
   anguloAberta: -90
   segundos: 0.7
   folha: {fileID: 1714160021}
+  obstaculo: {fileID: 1714160022}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -6926,6 +6949,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &150328924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 150328921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!43 &151043739
 Mesh:
   m_ObjectHideFlags: 0
@@ -7101,6 +7143,7 @@ GameObject:
   m_Component:
   - component: {fileID: 151889001}
   - component: {fileID: 151889002}
+  - component: {fileID: 151889003}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -7144,6 +7187,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.05, y: 2.07, z: 0.94}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!208 &151889003
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 151889000}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.025, y: 1.035, z: 0.47}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!43 &153920094
 Mesh:
   m_ObjectHideFlags: 0
@@ -12010,6 +12069,7 @@ GameObject:
   m_Component:
   - component: {fileID: 262868036}
   - component: {fileID: 262868037}
+  - component: {fileID: 262868038}
   m_Layer: 0
   m_Name: Porta_Garagem
   m_TagString: Untagged
@@ -12053,6 +12113,7 @@ MonoBehaviour:
   anguloAberta: 90
   segundos: 0.7
   folha: {fileID: 151889002}
+  obstaculo: {fileID: 151889003}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -12060,6 +12121,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &262868038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262868035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &265224759
 GameObject:
   m_ObjectHideFlags: 0
@@ -13859,6 +13939,7 @@ GameObject:
   m_Component:
   - component: {fileID: 340845065}
   - component: {fileID: 340845066}
+  - component: {fileID: 340845067}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -13902,6 +13983,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.05, y: 2.07, z: 0.94}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!208 &340845067
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 340845064}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.025, y: 1.035, z: 0.47}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!43 &348722514
 Mesh:
   m_ObjectHideFlags: 0
@@ -14695,6 +14792,7 @@ GameObject:
   m_Component:
   - component: {fileID: 354037490}
   - component: {fileID: 354037491}
+  - component: {fileID: 354037492}
   m_Layer: 0
   m_Name: Porta_Escritorio
   m_TagString: Untagged
@@ -14738,6 +14836,7 @@ MonoBehaviour:
   anguloAberta: 90
   segundos: 0.7
   folha: {fileID: 1569136140}
+  obstaculo: {fileID: 1569136141}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -14745,6 +14844,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &354037492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354037489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &357030788
 GameObject:
   m_ObjectHideFlags: 0
@@ -16070,6 +16188,7 @@ GameObject:
   m_Component:
   - component: {fileID: 393820105}
   - component: {fileID: 393820106}
+  - component: {fileID: 393820107}
   m_Layer: 0
   m_Name: Porta_Quarto
   m_TagString: Untagged
@@ -16115,6 +16234,7 @@ MonoBehaviour:
   anguloAberta: -90
   segundos: 0.7
   folha: {fileID: 1572222112}
+  obstaculo: {fileID: 1572222114}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -16122,6 +16242,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &393820107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 393820104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &394622335
 GameObject:
   m_ObjectHideFlags: 0
@@ -18222,6 +18361,7 @@ GameObject:
   m_Component:
   - component: {fileID: 434798063}
   - component: {fileID: 434798064}
+  - component: {fileID: 434798065}
   m_Layer: 0
   m_Name: Porta_Banheiro
   m_TagString: Untagged
@@ -18267,6 +18407,7 @@ MonoBehaviour:
   anguloAberta: 90
   segundos: 0.7
   folha: {fileID: 1504322758}
+  obstaculo: {fileID: 1504322760}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -18274,6 +18415,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &434798065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 434798062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &438826365
 GameObject:
   m_ObjectHideFlags: 0
@@ -22993,6 +23153,37 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &541134029
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 541134030}
+  m_Layer: 0
+  m_Name: Ponto_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &541134030
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 541134029}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.6, y: -3, z: 2.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1211673462}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &547063347
 GameObject:
   m_ObjectHideFlags: 0
@@ -23651,6 +23842,7 @@ GameObject:
   m_Component:
   - component: {fileID: 551340315}
   - component: {fileID: 551340316}
+  - component: {fileID: 551340317}
   m_Layer: 0
   m_Name: Porta_Cozinha_Lavanderia
   m_TagString: Untagged
@@ -23694,6 +23886,7 @@ MonoBehaviour:
   anguloAberta: 90
   segundos: 0.7
   folha: {fileID: 1860490807}
+  obstaculo: {fileID: 1860490808}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -23701,6 +23894,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &551340317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 551340314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &553485745
 GameObject:
   m_ObjectHideFlags: 0
@@ -30065,6 +30277,7 @@ GameObject:
   - component: {fileID: 743075216}
   - component: {fileID: 743075215}
   - component: {fileID: 743075214}
+  - component: {fileID: 743075217}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -30158,6 +30371,22 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 743075212}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!208 &743075217
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743075212}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 0.5, z: 0.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!1001 &746255505
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32823,6 +33052,7 @@ GameObject:
   m_Component:
   - component: {fileID: 823550009}
   - component: {fileID: 823550010}
+  - component: {fileID: 823550011}
   m_Layer: 0
   m_Name: PortaozinhoDeBebe
   m_TagString: Untagged
@@ -32876,6 +33106,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.12, y: 1.1, z: 0.08}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!208 &823550011
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823550008}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.56, y: 0.55, z: 0.04}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!1 &828512790
 GameObject:
   m_ObjectHideFlags: 0
@@ -39180,6 +39426,37 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &999484304
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 999484305}
+  m_Layer: 0
+  m_Name: Ponto_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &999484305
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999484304}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.9, y: 0, z: 8.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1056909009}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1004854984
 GameObject:
   m_ObjectHideFlags: 0
@@ -44029,6 +44306,43 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &1056909008
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1056909009}
+  m_Layer: 0
+  m_Name: PontosDeCima
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1056909009
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1056909008}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1527612779}
+  - {fileID: 999484305}
+  - {fileID: 1843574458}
+  - {fileID: 1396667630}
+  - {fileID: 1061938847}
+  - {fileID: 1565617892}
+  m_Father: {fileID: 1941773051}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1059299443
 GameObject:
   m_ObjectHideFlags: 0
@@ -44064,6 +44378,37 @@ Transform:
   - {fileID: 418717224}
   - {fileID: 900804783}
   m_Father: {fileID: 38364677}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1061938846
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1061938847}
+  m_Layer: 0
+  m_Name: Ponto_5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1061938847
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1061938846}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.6, y: 0, z: 4.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1056909009}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1061990220
 GameObject:
@@ -45292,6 +45637,37 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &1100497230
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1100497231}
+  m_Layer: 0
+  m_Name: Ponto_6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1100497231
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100497230}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 8.8, y: -3, z: 2.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1211673462}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &1100924813
 Mesh:
   m_ObjectHideFlags: 0
@@ -45781,6 +46157,37 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1103100808
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1103100809}
+  m_Layer: 0
+  m_Name: Ponto_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1103100809
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1103100808}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.9, y: -3, z: 6.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1211673462}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1107627480
 GameObject:
   m_ObjectHideFlags: 0
@@ -51345,6 +51752,43 @@ Transform:
   - {fileID: 46580121}
   m_Father: {fileID: 900804783}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1211673461
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1211673462}
+  m_Layer: 0
+  m_Name: PontosDoTerreo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1211673462
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1211673461}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1103100809}
+  - {fileID: 1764795656}
+  - {fileID: 1780550461}
+  - {fileID: 1741649844}
+  - {fileID: 541134030}
+  - {fileID: 1100497231}
+  m_Father: {fileID: 1941773051}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1217286253
 GameObject:
   m_ObjectHideFlags: 0
@@ -55745,6 +56189,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   painel: {fileID: 40410661}
+  titulo: {fileID: 2068029080}
   segundos: 1.5
   tecla:
     m_Name: Recomecar
@@ -57942,6 +58387,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1338095024}
   - component: {fileID: 1338095025}
+  - component: {fileID: 1338095026}
   m_Layer: 0
   m_Name: Porta_Cozinha_Sala
   m_TagString: Untagged
@@ -57985,6 +58431,7 @@ MonoBehaviour:
   anguloAberta: 90
   segundos: 0.7
   folha: {fileID: 1544703113}
+  obstaculo: {fileID: 1544703114}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -57992,6 +58439,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &1338095026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1338095023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &1339754975
 GameObject:
   m_ObjectHideFlags: 0
@@ -58396,6 +58862,179 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1001 &1368790477
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1416063528069427474, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_Name
+      value: Homem
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 9.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351172491416725604, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1416063528069427474, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1368790482}
+    - targetCorrespondingSourceObject: {fileID: 1416063528069427474, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1368790481}
+    - targetCorrespondingSourceObject: {fileID: 1416063528069427474, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1368790480}
+  m_SourcePrefab: {fileID: 100100000, guid: 500dbb9a9ea5ec54a85c79ea1173c918, type: 3}
+--- !u!1 &1368790478 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1416063528069427474, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+    type: 3}
+  m_PrefabInstance: {fileID: 1368790477}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &1368790479 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5832256581181856077, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+    type: 3}
+  m_PrefabInstance: {fileID: 1368790477}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1368790480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1368790478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6510eb7ee8362549a119ffea590f86b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  jogadora: {fileID: 20012444}
+  tela: {fileID: 1304852578}
+  animator: {fileID: 1368790479}
+  portaozinho: {fileID: 22019459}
+  pontosDeCima:
+  - {fileID: 1527612779}
+  - {fileID: 999484305}
+  - {fileID: 1843574458}
+  - {fileID: 1396667630}
+  - {fileID: 1061938847}
+  - {fileID: 1565617892}
+  pontosDoTerreo:
+  - {fileID: 1103100809}
+  - {fileID: 1764795656}
+  - {fileID: 1780550461}
+  - {fileID: 1741649844}
+  - {fileID: 541134030}
+  - {fileID: 1100497231}
+  pausaNoPonto: 2.5
+  bebeACada: 3
+  patrulhando: 1
+  procurando: 1.4
+  perseguindo: 3.15
+  segundosParaNotar: 0.6
+  memoria: 0.8
+  alcanceDaCaptura: 0.9
+  segundosProcurando: 12
+  raioDaBusca: 4
+--- !u!114 &1368790481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1368790478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de77ebee5135bc4a91201b336f2f449, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  alturaDosOlhos: 1.65
+  alcance: 9
+  angulo: 110
+  alcanceDePerto: 1.2
+  bloqueiam:
+    serializedVersion: 2
+    m_Bits: 1
+--- !u!195 &1368790482
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1368790478}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.3
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 300
+  m_StoppingDistance: 0.1
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.9
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
 --- !u!1 &1376307361
 GameObject:
   m_ObjectHideFlags: 0
@@ -59044,6 +59683,37 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &1396667629
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1396667630}
+  m_Layer: 0
+  m_Name: Ponto_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1396667630
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1396667629}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 9.4, y: 0, z: 2.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1056909009}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1399675679
 GameObject:
   m_ObjectHideFlags: 0
@@ -59831,6 +60501,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1418891867}
   - component: {fileID: 1418891868}
+  - component: {fileID: 1418891869}
   m_Layer: 0
   m_Name: Porta_Brinquedos
   m_TagString: Untagged
@@ -59876,6 +60547,7 @@ MonoBehaviour:
   anguloAberta: 90
   segundos: 0.7
   folha: {fileID: 743075215}
+  obstaculo: {fileID: 743075217}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -59883,6 +60555,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &1418891869
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1418891866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &1432107962
 GameObject:
   m_ObjectHideFlags: 0
@@ -62940,6 +63631,7 @@ GameObject:
   - component: {fileID: 1504322759}
   - component: {fileID: 1504322758}
   - component: {fileID: 1504322757}
+  - component: {fileID: 1504322760}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -63033,6 +63725,22 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1504322755}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!208 &1504322760
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1504322755}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 0.5, z: 0.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!1 &1509360666
 GameObject:
   m_ObjectHideFlags: 0
@@ -63913,6 +64621,37 @@ Transform:
   - {fileID: 1377571130}
   m_Father: {fileID: 1636689476}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1527612778
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1527612779}
+  m_Layer: 0
+  m_Name: Ponto_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1527612779
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1527612778}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.2, y: 0, z: 9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1056909009}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1530577778
 GameObject:
   m_ObjectHideFlags: 0
@@ -64412,6 +65151,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1544703112}
   - component: {fileID: 1544703113}
+  - component: {fileID: 1544703114}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -64455,6 +65195,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.05, y: 2.07, z: 0.75200003}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!208 &1544703114
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1544703111}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.025, y: 1.035, z: 0.37600002}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!1 &1546336748
 GameObject:
   m_ObjectHideFlags: 0
@@ -65365,6 +66121,7 @@ GameObject:
   - component: {fileID: 1563619836}
   - component: {fileID: 1563619835}
   - component: {fileID: 1563619834}
+  - component: {fileID: 1563619837}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -65458,6 +66215,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1563619832}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!208 &1563619837
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1563619832}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 0.5, z: 0.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
+--- !u!1 &1565617891
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1565617892}
+  m_Layer: 0
+  m_Name: Ponto_6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1565617892
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1565617891}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 9.2, y: 0, z: 9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1056909009}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1569136138
 GameObject:
   m_ObjectHideFlags: 0
@@ -65468,6 +66272,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1569136139}
   - component: {fileID: 1569136140}
+  - component: {fileID: 1569136141}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -65511,6 +66316,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.05, y: 2.07, z: 0.94}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!208 &1569136141
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1569136138}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.025, y: 1.035, z: 0.47}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!43 &1571894241
 Mesh:
   m_ObjectHideFlags: 0
@@ -65688,6 +66509,7 @@ GameObject:
   - component: {fileID: 1572222113}
   - component: {fileID: 1572222112}
   - component: {fileID: 1572222111}
+  - component: {fileID: 1572222114}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -65781,6 +66603,22 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1572222109}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!208 &1572222114
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572222109}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 0.5, z: 0.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!43 &1581754150
 Mesh:
   m_ObjectHideFlags: 0
@@ -71456,6 +72294,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1714160020}
   - component: {fileID: 1714160021}
+  - component: {fileID: 1714160022}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -71499,6 +72338,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.05, y: 2.07, z: 0.94}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!208 &1714160022
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1714160019}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.025, y: 1.035, z: 0.47}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!1 &1715334530
 GameObject:
   m_ObjectHideFlags: 0
@@ -72294,6 +73149,37 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1741649843
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1741649844}
+  m_Layer: 0
+  m_Name: Ponto_4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1741649844
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1741649843}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.6, y: -3, z: 8.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1211673462}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1744357330
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -73033,6 +73919,37 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &1764795655
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1764795656}
+  m_Layer: 0
+  m_Name: Ponto_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1764795656
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764795655}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 6.6, y: -3, z: 8.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1211673462}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1764996318
 GameObject:
   m_ObjectHideFlags: 0
@@ -74170,6 +75087,37 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &1780550460
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1780550461}
+  m_Layer: 0
+  m_Name: Ponto_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1780550461
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1780550460}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10, y: -3, z: 7.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1211673462}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1781913124
 GameObject:
   m_ObjectHideFlags: 0
@@ -76094,6 +77042,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1842061139}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1843574457
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1843574458}
+  m_Layer: 0
+  m_Name: Ponto_3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1843574458
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1843574457}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.2, y: 0, z: 1.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1056909009}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &1848030506
 Mesh:
   m_ObjectHideFlags: 0
@@ -76302,6 +77281,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1860490806}
   - component: {fileID: 1860490807}
+  - component: {fileID: 1860490808}
   m_Layer: 0
   m_Name: Folha
   m_TagString: Untagged
@@ -76345,6 +77325,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.05, y: 2.07, z: 0.94}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!208 &1860490808
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1860490805}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.025, y: 1.035, z: 0.47}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.1
 --- !u!1 &1860774142
 GameObject:
   m_ObjectHideFlags: 0
@@ -76935,6 +77931,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1889151503}
   - component: {fileID: 1889151504}
+  - component: {fileID: 1889151505}
   m_Layer: 0
   m_Name: Porta_Lavanderia
   m_TagString: Untagged
@@ -76978,6 +77975,7 @@ MonoBehaviour:
   anguloAberta: 90
   segundos: 0.7
   folha: {fileID: 340845066}
+  obstaculo: {fileID: 340845067}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -76985,6 +77983,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &1889151505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1889151502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &1889232866
 GameObject:
   m_ObjectHideFlags: 0
@@ -79540,6 +80557,71 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &1941773050
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1941773051}
+  - component: {fileID: 1941773052}
+  m_Layer: 0
+  m_Name: CaminhosDoHomem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1941773051
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941773050}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1056909009}
+  - {fileID: 1211673462}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1941773052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941773050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_AgentTypeID: 0
+  m_CollectObjects: 0
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967035
+  m_UseGeometry: 1
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 1
+  m_VoxelSize: 0.05
+  m_MinRegionArea: 1
+  m_NavMeshData: {fileID: 23800000, guid: d5fc6fe3c0344234a89637bcb603d084, type: 2}
+  m_BuildHeightMesh: 0
 --- !u!1 &1959647881
 GameObject:
   m_ObjectHideFlags: 0
@@ -88665,6 +89747,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2142298646}
   - component: {fileID: 2142298647}
+  - component: {fileID: 2142298648}
   m_Layer: 0
   m_Name: Porta_Casal
   m_TagString: Untagged
@@ -88710,6 +89793,7 @@ MonoBehaviour:
   anguloAberta: -90
   segundos: 0.7
   folha: {fileID: 1563619835}
+  obstaculo: {fileID: 1563619837}
   camadaDaJogadora:
     serializedVersion: 2
     m_Bits: 256
@@ -88717,6 +89801,25 @@ MonoBehaviour:
   somAbrir: {fileID: 8300000, guid: c4dd96ffeea4c16498dcd368438da9b1, type: 3}
   somFechar: {fileID: 8300000, guid: ea24b5c83cb303842884abd3c860252d, type: 3}
   somTrancada: {fileID: 8300000, guid: dddd9514df9943f4f93428985a22d625, type: 3}
+--- !u!114 &2142298648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142298645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &2146954581
 GameObject:
   m_ObjectHideFlags: 0
@@ -89377,3 +90480,5 @@ SceneRoots:
   - {fileID: 38364677}
   - {fileID: 1304852577}
   - {fileID: 1399675680}
+  - {fileID: 1941773051}
+  - {fileID: 1368790477}

@@ -1,0 +1,251 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.AI;
+
+public enum EstadoDoHomem { Patrulhando, Perseguindo, Procurando, Capturou }
+
+// O cérebro do Homem. Está sempre em um estado, e cada estado tem o seu método.
+// Quem acha o caminho e move o corpo é o NavMeshAgent.
+[RequireComponent(typeof(NavMeshAgent), typeof(VisaoDoHomem))]
+public class Homem : MonoBehaviour
+{
+    [SerializeField] Esconder jogadora;
+    [SerializeField] TelaFinal tela;
+    [SerializeField] Animator animator;
+
+    [Header("Patrulha")]
+    [SerializeField] Porta portaozinho; // trancado, ele fica só no andar de cima
+    [SerializeField] Transform[] pontosDeCima;
+    [SerializeField] Transform[] pontosDoTerreo;
+    [SerializeField] float pausaNoPonto = 2.5f;
+    [SerializeField] int bebeACada = 3; // a cada quantos pontos ele para e bebe
+
+    [Header("Velocidades (m/s)")]
+    [SerializeField] float patrulhando = 1f;
+    [SerializeField] float procurando = 1.4f;
+    [SerializeField] float perseguindo = 3.15f;
+
+    [Header("Perseguição")]
+    [SerializeField] float segundosParaNotar = 0.6f;
+    [SerializeField] float memoria = 0.8f; // ainda sabe onde ela está logo depois de perdê-la de vista
+    [SerializeField] float alcanceDaCaptura = 0.9f;
+    [SerializeField] float segundosProcurando = 12f;
+    [SerializeField] float raioDaBusca = 4f;
+
+    NavMeshAgent agente;
+    VisaoDoHomem visao;
+
+    int proximoPonto, pontosVisitados;
+    float esperarAte, notando, viuEm = -99f, fimDaBusca, portaAte;
+    bool esperando, bebendo;
+    Vector3 ultimoLugar;
+    Esconderijo lugarVisto; // esconderijo em que ele a viu entrar
+
+    public EstadoDoHomem Estado { get; private set; }
+
+    void Awake()
+    {
+        agente = GetComponent<NavMeshAgent>();
+        visao = GetComponent<VisaoDoHomem>();
+    }
+
+    void Start() => IrAoProximoPonto();
+
+    void Update()
+    {
+        if (tela.Ativa) // ela foi pega ou fugiu
+        {
+            agente.isStopped = true;
+            Animar();
+            return;
+        }
+
+        bool ve = visao.Ve(jogadora);
+        if (ve)
+        {
+            viuEm = Time.time;
+            ultimoLugar = jogadora.transform.position;
+        }
+
+        switch (Estado)
+        {
+            case EstadoDoHomem.Patrulhando: Notar(ve); Patrulhar(); break;
+            case EstadoDoHomem.Procurando:  Notar(ve); Procurar();  break;
+            case EstadoDoHomem.Perseguindo: Perseguir(ve);          break;
+        }
+
+        AbrirPortaNoCaminho();
+        Animar();
+    }
+
+    // ---------- Patrulhar ----------
+
+    void Patrulhar()
+    {
+        if (Estado != EstadoDoHomem.Patrulhando || !Chegou()) return;
+
+        if (!esperando)
+        {
+            esperando = true;
+            pontosVisitados++;
+            bebendo = pontosVisitados % bebeACada == 0;
+            if (bebendo) animator.SetTrigger("Beber");
+            esperarAte = Time.time + (bebendo ? 5f : pausaNoPonto);
+        }
+        else if (Time.time > esperarAte) IrAoProximoPonto();
+        else if (!bebendo) OlharEmVolta(); // bebendo, ele fica distraído
+    }
+
+    void IrAoProximoPonto()
+    {
+        Estado = EstadoDoHomem.Patrulhando;
+        int total = pontosDeCima.Length + (portaozinho.Trancada ? 0 : pontosDoTerreo.Length);
+        int i = proximoPonto % total; // % faz a volta: depois do último vem o primeiro
+        proximoPonto = i + 1;
+        Transform ponto = i < pontosDeCima.Length ? pontosDeCima[i] : pontosDoTerreo[i - pontosDeCima.Length];
+        Ir(ponto.position, patrulhando);
+    }
+
+    // ---------- Perseguir ----------
+
+    // Ele não reage na hora: precisa vê-la por um instante. De perto, nota mais rápido.
+    void Notar(bool ve)
+    {
+        float ritmo = Vector3.Distance(transform.position, jogadora.transform.position) < 3f ? 3f : 1f;
+        notando = Mathf.Max(0f, notando + (ve ? ritmo : -0.5f) * Time.deltaTime);
+        if (notando < segundosParaNotar) return;
+
+        notando = 0f;
+        lugarVisto = null;
+        Estado = EstadoDoHomem.Perseguindo;
+        animator.ResetTrigger("Beber");
+    }
+
+    void Perseguir(bool ve)
+    {
+        // Ela entrou num esconderijo na frente dele? Então ele sabe onde procurar.
+        if (jogadora.Lugar == null) lugarVisto = null;
+        else if (Time.time - viuEm < 0.5f) lugarVisto = jogadora.Lugar;
+
+        if (lugarVisto != null)
+        {
+            Ir(jogadora.PontoDeEntrada, perseguindo);
+            if (Perto(jogadora.PontoDeEntrada)) Capturar();
+        }
+        else if (Time.time - viuEm < memoria)
+        {
+            Ir(jogadora.transform.position, perseguindo);
+            if (ve && Perto(jogadora.transform.position)) Capturar();
+        }
+        else ComecarBusca();
+    }
+
+    bool Perto(Vector3 ponto)
+    {
+        Vector3 d = ponto - transform.position;
+        return new Vector2(d.x, d.z).magnitude < alcanceDaCaptura && Mathf.Abs(d.y) < 1.3f;
+    }
+
+    void Capturar()
+    {
+        Estado = EstadoDoHomem.Capturou;
+        agente.ResetPath();
+        agente.velocity = Vector3.zero; // para na hora; freando aos poucos, ele atravessaria a menina
+        jogadora.enabled = false;
+        tela.Mostrar(jogadora.GetComponent<Interacao>(), "\"Achei você, my honey\"");
+        StartCoroutine(Encarar());
+    }
+
+    // Os dois se viram um para o outro enquanto a tela escurece. Nada além disso é mostrado.
+    IEnumerator Encarar()
+    {
+        for (float t = 0f; t < 1f; t += Time.deltaTime)
+        {
+            Vector3 d = jogadora.transform.position - transform.position;
+            d.y = 0f;
+            if (d != Vector3.zero)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 8f * Time.deltaTime);
+            jogadora.OlharPara(visao.Olhos, 6f * Time.deltaTime);
+            yield return null;
+        }
+    }
+
+    // ---------- Procurar ----------
+
+    void ComecarBusca()
+    {
+        Estado = EstadoDoHomem.Procurando;
+        fimDaBusca = Time.time + segundosProcurando;
+        Ir(ultimoLugar, procurando);
+    }
+
+    void Procurar()
+    {
+        if (Estado != EstadoDoHomem.Procurando) return;
+        if (Time.time > fimDaBusca) { IrAoProximoPonto(); return; }
+        if (!Chegou()) return;
+
+        if (!esperando)
+        {
+            esperando = true;
+            esperarAte = Time.time + 1.5f;
+        }
+        else if (Time.time > esperarAte) Ir(PontoPertoDe(ultimoLugar), procurando);
+        else OlharEmVolta();
+    }
+
+    Vector3 PontoPertoDe(Vector3 centro)
+    {
+        for (int tentativa = 0; tentativa < 10; tentativa++)
+        {
+            Vector2 sorte = Random.insideUnitCircle * raioDaBusca;
+            Vector3 p = centro + new Vector3(sorte.x, 0f, sorte.y);
+            // SamplePosition acha o chão andável mais próximo do ponto sorteado.
+            if (NavMesh.SamplePosition(p, out NavMeshHit chao, 0.6f, NavMesh.AllAreas)
+                && Mathf.Abs(chao.position.y - centro.y) < 0.4f)
+                return chao.position;
+        }
+        return centro;
+    }
+
+    // ---------- Corpo ----------
+
+    void OlharEmVolta() => transform.Rotate(0f, 60f * Time.deltaTime, 0f); // 60 graus por segundo
+
+    void Ir(Vector3 destino, float velocidade)
+    {
+        esperando = false;
+        agente.speed = velocidade;
+        agente.SetDestination(destino);
+    }
+
+    bool Chegou() => !agente.pathPending && agente.remainingDistance <= 0.3f;
+
+    void AbrirPortaNoCaminho()
+    {
+        agente.isStopped = Time.time < portaAte; // espera a folha sair da frente
+        if (agente.isStopped || Chegou()) return;
+
+        // Um raio na altura da cintura, na direção em que ele quer andar.
+        Vector3 rumo = agente.steeringTarget - transform.position;
+        rumo.y = 0f;
+        if (!Physics.Raycast(transform.position + Vector3.up * 0.9f, rumo, out RaycastHit batida, 1f, 1,
+                             QueryTriggerInteraction.Ignore)) return;
+
+        var porta = batida.collider.GetComponentInParent<Porta>();
+        if (porta == null || porta.Aberta) return;
+
+        if (porta.Trancada) IrAoProximoPonto();
+        else
+        {
+            porta.Abrir();
+            portaAte = Time.time + 0.8f;
+        }
+    }
+
+    void Animar()
+    {
+        float v = agente.velocity.magnitude;
+        animator.SetFloat("Velocidade", v, 0.15f, Time.deltaTime); // 0,15 s para suavizar
+    }
+}

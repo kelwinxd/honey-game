@@ -3,11 +3,13 @@ using StarterAssets;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
-// Escurece a tela quando a menina sai da casa e deixa recomeçar com R.
+// Escurece a tela quando a menina sai da casa ou é pega, e deixa recomeçar com R.
 public class TelaFinal : MonoBehaviour
 {
     [SerializeField] CanvasGroup painel;
+    [SerializeField] Text titulo;
     [SerializeField] float segundos = 1.5f;
     [SerializeField] InputAction tecla = new InputAction("Recomecar", InputActionType.Button, "<Keyboard>/r");
 
@@ -21,10 +23,12 @@ public class TelaFinal : MonoBehaviour
         if (Ativa && tecla.WasPressedThisFrame()) Recomecar();
     }
 
-    public void Mostrar(Interacao jogador)
+    // Sem "texto", fica o título escrito na cena, que é o da fuga.
+    public void Mostrar(Interacao jogador, string texto = null)
     {
         if (Ativa) return;
         Ativa = true;
+        if (texto != null) titulo.text = texto;
         tecla.Enable(); // a tecla R só funciona com a tela aberta
 
         // A menina para de andar, olhar e interagir.

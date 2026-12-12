@@ -24,6 +24,7 @@ public class AndarDeCimaTests
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
             CaminhoDaCena, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
+        CenaDeTeste.SemHomem();
         player = GameObject.FindWithTag("Player");
         Assert.IsNotNull(player, "Não achei nenhum objeto com a tag Player na cena.");
         controller = player.GetComponent<CharacterController>();

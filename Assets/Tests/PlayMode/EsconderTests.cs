@@ -60,6 +60,24 @@ public class EsconderTests
     }
 
     [UnityTest]
+    public IEnumerator EscondeEmbaixoDaMesaDaCaixinhaEVolta()
+    {
+        yield return EntrarESair("MesaQuadrada", new Vector3(9.4f, 0.17f, 2.8f), new Vector3(10.3f, 0.45f, 2.8f),
+            new Bounds(new Vector3(10.8f, 0.33f, 2.8f), new Vector3(0.94f, 0.66f, 0.94f)));
+    }
+
+    [UnityTest]
+    public IEnumerator OTampoDaMesaDaCaixinhaNaoEsconde()
+    {
+        // Um erro de mira ao lado da caixinha não pode levá-la para baixo da mesa.
+        controle.enabled = false;
+        Colocar(new Vector3(9.8f, 0.17f, 2.8f));
+        olhos.LookAt(new Vector3(10.6f, 0.769f, 3.15f));
+        yield return null;
+        Assert.AreNotSame(Achar("MesaQuadrada"), interacao.Alvo);
+    }
+
+    [UnityTest]
     public IEnumerator SemATeclaENaoEntraEmbaixoDaMesa()
     {
         controle.enabled = false;

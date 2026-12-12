@@ -83,6 +83,7 @@ public class Homem : MonoBehaviour
     void Patrulhar()
     {
         if (Estado != EstadoDoHomem.Patrulhando || !Chegou()) return;
+        if (animator.GetFloat("Velocidade") > 0.1f) return; // ainda freando: andando, ele não bebe
 
         if (!esperando)
         {

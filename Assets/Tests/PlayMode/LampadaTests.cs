@@ -28,9 +28,9 @@ public class LampadaTests
     }
 
     [Test]
-    public void SaoNoveEEncostamNoTetoSemAtrapalharACabeca()
+    public void SaoDezEEncostamNoTetoSemAtrapalharACabeca()
     {
-        Assert.AreEqual(9, lampadas.Length);
+        Assert.AreEqual(10, lampadas.Length);
         foreach (var l in lampadas)
         {
             Vector3 topo = l.transform.position;
@@ -50,7 +50,7 @@ public class LampadaTests
     [UnityTest]
     public IEnumerator ApagaFicaApagadaEAcende()
     {
-        var l = lampadas[0];
+        var l = Achar("Lampada_Quarto"); // onde a menina começa
         Light luz = LuzDe(l);
         yield return new WaitForSeconds(0.3f);
         Assert.IsTrue(luz.enabled && luz.intensity > 0f, "Não começou acesa.");
@@ -89,6 +89,24 @@ public class LampadaTests
 
     [TearDown]
     public void VelocidadeNormal() => Time.timeScale = 1f;
+
+    [UnityTest]
+    public IEnumerator SoGastaLuzNoAndarDaMenina()
+    {
+        yield return null;
+        Assert.IsFalse(LuzDe(Achar("Lampada_Cozinha")).enabled, "A cozinha gasta luz com ela em cima.");
+        Assert.IsTrue(LuzDe(Achar("Lampada_Sala")).enabled, "A sala aparece pela escada e ficou escura.");
+
+        var player = GameObject.FindWithTag("Player");
+        player.GetComponent<CharacterController>().enabled = false;
+        player.GetComponent<StarterAssets.FirstPersonController>().enabled = false;
+        player.transform.position = new Vector3(9f, -2.83f, 1f);
+        yield return new WaitForSeconds(0.2f);
+        Assert.IsTrue(LuzDe(Achar("Lampada_Cozinha")).enabled, "A cozinha ficou escura com ela embaixo.");
+        Assert.IsFalse(LuzDe(Achar("Lampada_Quarto")).enabled, "O quarto gasta luz com ela embaixo.");
+    }
+
+    Lampada Achar(string nome) => lampadas.First(l => l.name == nome);
 
     static float EmissaoDoFilamento(Lampada l)
     {

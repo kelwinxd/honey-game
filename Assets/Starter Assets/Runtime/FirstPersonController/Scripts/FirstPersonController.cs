@@ -72,7 +72,7 @@ namespace StarterAssets
 		private StarterAssetsInputs _input;
 		private GameObject _mainCamera;
 
-		private const float _threshold = 0.01f;
+		private const float _threshold = 0.00001f; // era 0.01: ignorava o mouse quando ele andava devagar
 
 		private bool IsCurrentDeviceMouse
 		{

@@ -83,13 +83,29 @@ public class SonsDoHomemTests
         agente.ResetPath();
         agente.velocity = Vector3.zero;
         yield return new WaitForSeconds(0.5f);
-        homem.GetComponentInChildren<Animator>().SetTrigger("Beber");
+        var animator = homem.GetComponentInChildren<Animator>();
+        animator.SetFloat("Velocidade", 0f); // com a IA desligada, ninguém zera por nós
+        animator.SetTrigger("Beber");
 
         yield return new WaitForSeconds(1.3f);
         Assert.IsFalse(Engoliu(), "Engoliu antes de a garrafa chegar à boca.");
         yield return new WaitForSeconds(0.6f);
         Assert.IsTrue(Engoliu(), "Bebeu em silêncio.");
     }
+
+    [UnityTest]
+    public IEnumerator NaPatrulhaEleParaEBebeDeVerdade()
+    {
+        // No armário, ela não é vista e a patrulha segue.
+        player.GetComponent<Esconder>().Entrar(Object.FindObjectsOfType<Esconderijo>().First(e => e.name == "Armario"));
+        Time.timeScale = 3f;
+        float limite = Time.time + 45f;
+        while (!Engoliu() && Time.time < limite) yield return null;
+        Assert.IsTrue(Engoliu(), "Passou pelo ponto de beber sem dar um gole.");
+    }
+
+    [TearDown]
+    public void VelocidadeNormal() => Time.timeScale = 1f;
 
     [UnityTest]
     public IEnumerator AParedeAbafaOSom()

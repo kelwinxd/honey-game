@@ -10,11 +10,15 @@ public class Lampada : MonoBehaviour
     [SerializeField] Renderer[] brilhantes; // o vidro e o filamento
     [SerializeField] Vector2 pausaEntrePiscadas = new Vector2(8f, 25f);
 
+    [Tooltip("Marque nas lâmpadas que dá para ver pela escada: elas não apagam quando a menina muda de andar.")]
+    [SerializeField] bool vistaPelaEscada;
+
     static readonly int CorDaEmissao = Shader.PropertyToID("_EmissionColor");
 
     MaterialPropertyBlock bloco;
     float forcaDaLuz;
     float proximaPiscada;
+    Transform camera_;
 
     public bool Acesa { get; private set; } = true;
     public float Brilho => Mathf.Max(0f, brilho.localScale.x); // nunca abaixo de zero
@@ -30,6 +34,7 @@ public class Lampada : MonoBehaviour
         // Cada lâmpada começa em um ponto diferente da animação, para não ficarem iguais.
         animator.Play("Ligada", 0, Random.value);
         SortearPiscada();
+        camera_ = Camera.main.transform;
     }
 
     void Update()
@@ -46,7 +51,7 @@ public class Lampada : MonoBehaviour
     {
         float b = Brilho;
         luz.intensity = forcaDaLuz * b;
-        luz.enabled = b > 0.01f; // apagada, ela não gasta processamento
+        luz.enabled = b > 0.01f && DaParaVer(); // desligada, não gasta processamento
 
         foreach (Renderer r in brilhantes)
         {
@@ -60,6 +65,14 @@ public class Lampada : MonoBehaviour
                 r.SetPropertyBlock(bloco, i);
             }
         }
+    }
+
+    // Calcular sombras custa caro: a luz do outro andar fica desligada, porque ninguém a vê.
+    bool DaParaVer()
+    {
+        if (vistaPelaEscada) return true;
+        float acimaDosOlhos = luz.transform.position.y - camera_.position.y;
+        return acimaDosOlhos > -0.5f && acimaDosOlhos < 2.8f; // mesmo andar
     }
 
     public void Apagar() => Mudar(false);

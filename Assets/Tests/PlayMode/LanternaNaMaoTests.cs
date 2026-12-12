@@ -109,12 +109,34 @@ public class LanternaNaMaoTests
         Assert.Less(Vector3.Angle(modelo.forward, Camera.main.transform.forward), 10f, "A lanterna está torta na mão.");
     }
 
+    [UnityTest]
+    public IEnumerator EnfraquecePertoDaToalhaMasNaoNaEscada()
+    {
+        lanterna.Receber();
+        lanterna.Alternar();
+        yield return new WaitForSeconds(2f);
+        float cheia = luz.intensity; // no corredor, longe de tudo
+
+        Colocar(2.25f, 5.7f, -2.83f); // de frente para a mesa da cozinha
+        player.transform.Find("PlayerCameraRoot").localRotation = Quaternion.Euler(25f, 0f, 0f);
+        yield return new WaitForSeconds(0.5f);
+        Assert.Less(luz.intensity, cheia * 0.6f, "A toalha ficaria estourada.");
+
+        // De cima da escada, a luz cruza a proteção invisível, que não pode contar.
+        Colocar(7f, 4.75f, -2.1f); // aqui não há parede atrás dela
+        player.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+        yield return new WaitForSeconds(0.5f);
+        Assert.IsTrue(Physics.Raycast(luz.transform.position, luz.transform.forward, out RaycastHit protecao, 1.2f, 1 << 2)
+                      && protecao.collider.name.StartsWith("Protecao"), "O teste não mirou na proteção.");
+        Assert.Greater(luz.intensity, cheia * 0.8f, "A proteção invisível enfraqueceu a luz.");
+    }
+
     bool Estado(string nome) => animator.GetCurrentAnimatorStateInfo(0).IsName(nome);
 
-    void Colocar(float x, float z)
+    void Colocar(float x, float z, float y = 0.17f)
     {
         player.GetComponent<CharacterController>().enabled = false;
-        player.transform.SetPositionAndRotation(new Vector3(x, 0.17f, z), Quaternion.identity);
+        player.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.identity);
         player.transform.Find("PlayerCameraRoot").localRotation = Quaternion.identity;
         Physics.SyncTransforms();
     }

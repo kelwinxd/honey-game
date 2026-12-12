@@ -35,6 +35,7 @@ public class LanternaNaMao : MonoBehaviour
     [SerializeField] float folga = 0.18f; // do pulso até um pouco à frente da lente
     [SerializeField] float distanciaPlena = 1.2f; // mais perto que isto, a luz enfraquece
     [SerializeField] LayerMask bloqueiam = 1;
+    [SerializeField] LayerMask vaos = 1 << 2; // o vão embaixo da mesa: a toalha não tem colisor
 
     static readonly int CorDaEmissao = Shader.PropertyToID("_EmissionColor");
 
@@ -109,9 +110,17 @@ public class LanternaNaMao : MonoBehaviour
     // A luz fica muito mais forte de perto: sem este desconto, a parede vira uma mancha branca.
     float ForcaDePerto()
     {
-        if (!Physics.Raycast(luz.transform.position, luz.transform.forward, out RaycastHit alvo, distanciaPlena,
-                             bloqueiam, QueryTriggerInteraction.Ignore)) return 1f;
-        float proximidade = alvo.distance / distanciaPlena; // 0 = encostada, 1 = longe
+        var raio = new Ray(luz.transform.position, luz.transform.forward);
+        float distancia = distanciaPlena;
+        if (Physics.Raycast(raio, out RaycastHit alvo, distancia, bloqueiam, QueryTriggerInteraction.Ignore))
+            distancia = alvo.distance;
+
+        // Nesta camada também há proteções invisíveis na escada: só contam os vãos de esconderijos.
+        if (Physics.Raycast(raio, out alvo, distancia, vaos, QueryTriggerInteraction.Ignore)
+            && alvo.collider.GetComponentInParent<Esconderijo>() != null)
+            distancia = alvo.distance;
+
+        float proximidade = distancia / distanciaPlena; // 0 = encostada, 1 = longe
         return Mathf.Max(0.01f, proximidade * proximidade);
     }
 

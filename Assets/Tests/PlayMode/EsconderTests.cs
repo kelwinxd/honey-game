@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 using UnityEditor.SceneManagement;
 #endif
 
-// Testes da etapa 4: esconder embaixo da cama e dentro do armário.
+// Testes da etapa 4: esconder embaixo da cama, da mesa e dentro do armário.
 public class EsconderTests
 {
     const string CaminhoDaCena = "Assets/Scenes/AndarDeCima.unity";
@@ -50,6 +50,26 @@ public class EsconderTests
     {
         yield return EntrarESair("Armario", new Vector3(0.8f, 0.17f, 4.2f), new Vector3(0.8f, 1f, 5.3f),
             new Bounds(new Vector3(0.8f, 1f, 5.575f), new Vector3(1.4f, 2f, 0.65f)));
+    }
+
+    [UnityTest]
+    public IEnumerator EscondeEmbaixoDaMesaEVolta()
+    {
+        yield return EntrarESair("Mesa", new Vector3(2.25f, -2.83f, 5.8f), new Vector3(2.25f, -2.6f, 6.6f),
+            new Bounds(new Vector3(2.25f, -2.67f, 7.05f), new Vector3(1.5f, 0.66f, 0.9f)));
+    }
+
+    [UnityTest]
+    public IEnumerator SemATeclaENaoEntraEmbaixoDaMesa()
+    {
+        controle.enabled = false;
+        Colocar(new Vector3(2.25f, -2.83f, 5.8f));
+        for (int i = 0; i < 60; i++)
+        {
+            controller.Move(Vector3.forward * 0.03f); // anda contra a mesa
+            yield return null;
+        }
+        Assert.Less(player.transform.position.z, 6.6f, "Andou para baixo da mesa.");
     }
 
     [UnityTest]

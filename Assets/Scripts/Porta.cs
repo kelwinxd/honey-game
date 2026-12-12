@@ -11,6 +11,7 @@ public class Porta : MonoBehaviour, IInteragivel
     [SerializeField] float anguloAberta = 90f;
     [SerializeField] float segundos = 0.7f;
     [SerializeField] BoxCollider folha;
+    [SerializeField] Transform macaneta; // onde a mão da menina pega
     [SerializeField] NavMeshObstacle obstaculo; // aberta, o Homem dá a volta na folha
     [SerializeField] LayerMask camadaDaJogadora = 1 << 8;
 
@@ -30,7 +31,23 @@ public class Porta : MonoBehaviour, IInteragivel
     {
         if (movendo) return;
         if (trancada && !Destrancar(jogador)) return;
-        StartCoroutine(Girar());
+        StartCoroutine(AbrirComAMao(jogador));
+    }
+
+    // Ao abrir, espera a mão chegar à maçaneta. Ao fechar, a porta gira na hora.
+    IEnumerator AbrirComAMao(Interacao jogador)
+    {
+        movendo = true;
+        float espera = Aberta ? 0f : EsperaDaMao(jogador, false);
+        if (espera > 0f) yield return new WaitForSeconds(espera);
+        yield return Girar();
+    }
+
+    float EsperaDaMao(Interacao jogador, bool presa)
+    {
+        var mao = jogador != null ? jogador.GetComponent<MaoEsquerda>() : null;
+        if (mao == null || macaneta == null) return 0f;
+        return presa ? mao.ForcarMacaneta(macaneta.position) : mao.AbrirMacaneta(macaneta.position);
     }
 
     // O Homem usa este: só abre, nunca fecha.
@@ -44,7 +61,7 @@ public class Porta : MonoBehaviour, IInteragivel
         if (jogador == null) return false;
         if (!jogador.GetComponent<Inventario>().Tem(chave))
         {
-            TocarSom(somTrancada);
+            StartCoroutine(SomDeTrancada(EsperaDaMao(jogador, true)));
             jogador.Avisar("Está trancado. A chave deve estar em algum lugar aqui em cima");
             return false;
         }
@@ -78,6 +95,12 @@ public class Porta : MonoBehaviour, IInteragivel
         while (JogadoraNoCaminho()) yield return null;
         folha.enabled = true;
         movendo = false;
+    }
+
+    IEnumerator SomDeTrancada(float espera)
+    {
+        if (espera > 0f) yield return new WaitForSeconds(espera);
+        TocarSom(somTrancada);
     }
 
     void TocarSom(AudioClip som)

@@ -1,0 +1,172 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using StarterAssets;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+#if UNITY_EDITOR
+using UnityEditor.SceneManagement;
+#endif
+
+// Testes da mão esquerda e do ursinho: pegar, segurar, jogar e atrair o Homem.
+public class UrsinhoTests
+{
+    GameObject player, mao;
+    Interacao interacao;
+    MaoEsquerda esquerda;
+    Transform olhos;
+    Ursinho urso;
+    Homem homem;
+
+    [UnitySetUp]
+    public IEnumerator CarregarCena()
+    {
+#if UNITY_EDITOR
+        yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+            "Assets/Scenes/AndarDeCima.unity", new LoadSceneParameters(LoadSceneMode.Single));
+#endif
+        player = GameObject.FindWithTag("Player");
+        player.GetComponent<FirstPersonController>().enabled = false;
+        interacao = player.GetComponent<Interacao>();
+        esquerda = player.GetComponent<MaoEsquerda>();
+        olhos = player.transform.Find("PlayerCameraRoot");
+        mao = Camera.main.transform.Find("MaoEsquerda").gameObject;
+        urso = Object.FindObjectOfType<Ursinho>();
+        homem = Object.FindObjectOfType<Homem>();
+        yield return null;
+    }
+
+    [TearDown]
+    public void VelocidadeNormal() => Time.timeScale = 1f;
+
+    [UnityTest]
+    public IEnumerator PegaSeguraEJoga()
+    {
+        CenaDeTeste.SemHomem();
+        Colocar(2f, 0.9f, urso.transform.position + Vector3.up * 0.1f);
+        yield return null;
+        Assert.IsFalse(mao.activeSelf, "A mão apareceu sem fazer nada.");
+        Assert.AreSame(urso, interacao.Alvo, "Não consegue mirar no ursinho.");
+
+        interacao.TentarInteragir();
+        yield return new WaitForSeconds(1.3f);
+        Assert.AreSame(urso, esquerda.Urso);
+        Assert.AreEqual("EncaixeUrso", urso.transform.parent.name);
+        Assert.Less(urso.transform.localPosition.magnitude, 0.001f, "Não ficou preso na mão.");
+        Assert.IsTrue(mao.activeSelf);
+
+        Colocar(5.5f, 3.6f, new Vector3(5.5f, 1.07f, 9f)); // no corredor
+        yield return new WaitForSeconds(0.2f);
+        Assert.Less(urso.transform.localPosition.magnitude, 0.001f, "Saiu da mão quando ela andou.");
+        esquerda.Jogar();
+        yield return new WaitForSeconds(2.5f);
+        Assert.IsNull(esquerda.Urso);
+        Assert.IsFalse(mao.activeSelf, "A mão vazia ficou na tela.");
+        Vector3 p = urso.transform.position;
+        Assert.That(p.y, Is.InRange(0f, 0.3f), "Não caiu no chão.");
+        Assert.Greater(p.z, 6f, "Caiu perto demais.");
+        Assert.IsNotNull(urso.GetComponent<EmissorDeSom>().UltimoSom, "Bateu em silêncio.");
+
+        Colocar(p.x, p.z - 0.9f, p);
+        yield return null;
+        Assert.AreSame(urso, interacao.Alvo, "Não dá para buscar o ursinho no chão.");
+    }
+
+    [UnityTest]
+    public IEnumerator JogadoColadoNaParedeNaoAtravessa()
+    {
+        CenaDeTeste.SemHomem();
+        esquerda.Pegar(urso);
+        yield return new WaitForSeconds(1.3f);
+        Colocar(5.5f, 9.55f, new Vector3(5.5f, 1.07f, 12f)); // de cara para a parede do fundo
+        yield return null;
+        esquerda.Jogar();
+        yield return new WaitForSeconds(2f);
+        Assert.Less(urso.transform.position.z, 10f, "Atravessou a parede.");
+        Assert.Greater(urso.transform.position.y, -0.1f, "Atravessou o chão.");
+    }
+
+    [UnityTest]
+    public IEnumerator ComOUrsinhoNaMaoAPortaAbreEEleContinuaNela()
+    {
+        CenaDeTeste.SemHomem();
+        esquerda.Pegar(urso);
+        yield return new WaitForSeconds(1.3f);
+        var porta = Object.FindObjectsOfType<Porta>().First(p => p.name == "Porta_Quarto");
+        porta.Interagir(interacao);
+        yield return new WaitForSeconds(0.9f);
+        Assert.IsTrue(porta.Aberta);
+        Assert.AreSame(urso, esquerda.Urso);
+    }
+
+    [UnityTest]
+    public IEnumerator AMaoAbreAMacanetaEDepoisSome()
+    {
+        CenaDeTeste.SemHomem();
+        var porta = Object.FindObjectsOfType<Porta>().First(p => p.name == "Porta_Quarto");
+        Colocar(3.15f, 3.6f, new Vector3(4f, 0.95f, 3.86f));
+        yield return null;
+        porta.Interagir(interacao);
+        yield return null;
+        Assert.IsTrue(mao.activeSelf, "A mão não apareceu.");
+        Assert.IsFalse(porta.Aberta, "A porta girou antes de a mão chegar.");
+        yield return new WaitForSeconds(1.2f);
+        Assert.IsTrue(porta.Aberta);
+        Assert.IsFalse(mao.activeSelf, "A mão ficou na tela.");
+    }
+
+    [UnityTest]
+    public IEnumerator OBarulhoAtraiOHomemAteABatida()
+    {
+        // Ela fica no quarto, fora da vista; o ursinho bate no fim do corredor.
+        Colocar(2.3f, 1.2f, new Vector3(2.3f, 1.07f, 5f));
+        homem.GetComponent<NavMeshAgent>().Warp(new Vector3(5.5f, 0f, 3f));
+        yield return null;
+
+        urso.transform.position = new Vector3(5.5f, 1f, 8f);
+        urso.Soltar(urso.transform.position, Vector3.down * 2f);
+        yield return new WaitForSeconds(0.8f);
+        Assert.AreEqual(EstadoDoHomem.Procurando, homem.Estado, "Não ouviu.");
+
+        Time.timeScale = 3f;
+        float limite = Time.time + 12f, perto = 99f;
+        while (Time.time < limite && perto > 1f)
+        {
+            perto = Mathf.Min(perto, Vector3.Distance(homem.transform.position, urso.transform.position));
+            yield return null;
+        }
+        Assert.Less(perto, 1f, "Não foi até a batida.");
+
+        limite = Time.time + 20f;
+        while (Time.time < limite && homem.Estado != EstadoDoHomem.Patrulhando) yield return null;
+        Assert.AreEqual(EstadoDoHomem.Patrulhando, homem.Estado, "Não voltou a patrulhar.");
+    }
+
+    [UnityTest]
+    public IEnumerator DeLongeOuPerseguindoEleNaoSeDistrai()
+    {
+        Colocar(5.5f, 2f, new Vector3(5.5f, 1.07f, 9f));
+        homem.GetComponent<NavMeshAgent>().Warp(new Vector3(5.5f, 0f, 9f));
+        homem.transform.forward = Vector3.back;
+        yield return null;
+
+        homem.Ouvir(homem.transform.position + Vector3.forward * 20f, 8f);
+        Assert.AreEqual(EstadoDoHomem.Patrulhando, homem.Estado, "Ouviu longe demais.");
+
+        float limite = Time.time + 2f;
+        while (Time.time < limite && homem.Estado != EstadoDoHomem.Perseguindo) yield return null;
+        Assert.AreEqual(EstadoDoHomem.Perseguindo, homem.Estado);
+        homem.Ouvir(homem.transform.position, 8f);
+        Assert.AreEqual(EstadoDoHomem.Perseguindo, homem.Estado, "Largou a menina por causa do barulho.");
+    }
+
+    void Colocar(float x, float z, Vector3 mira)
+    {
+        player.GetComponent<CharacterController>().enabled = false;
+        player.transform.SetPositionAndRotation(new Vector3(x, 0.17f, z), Quaternion.identity);
+        olhos.LookAt(mira);
+        Physics.SyncTransforms();
+    }
+}

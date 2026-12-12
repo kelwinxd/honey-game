@@ -31,13 +31,14 @@ public class Homem : MonoBehaviour
     [SerializeField] float alcanceDaCaptura = 0.9f;
     [SerializeField] float segundosProcurando = 12f;
     [SerializeField] float raioDaBusca = 4f;
+    [SerializeField] float segundosInvestigando = 7f; // depois de chegar a um barulho
 
     NavMeshAgent agente;
     VisaoDoHomem visao;
 
     int proximoPonto, pontosVisitados;
     float esperarAte, notando, viuEm = -99f, fimDaBusca, portaAte;
-    bool esperando, bebendo;
+    bool esperando, bebendo, investigando; // investigando: a caminho de um barulho
     Vector3 ultimoLugar;
     Esconderijo lugarVisto; // esconderijo em que ele a viu entrar
 
@@ -99,6 +100,7 @@ public class Homem : MonoBehaviour
 
     void IrAoProximoPonto()
     {
+        investigando = false;
         Estado = EstadoDoHomem.Patrulhando;
         int total = pontosDeCima.Length + (portaozinho.Trancada ? 0 : pontosDoTerreo.Length);
         int i = proximoPonto % total; // % faz a volta: depois do último vem o primeiro
@@ -117,6 +119,7 @@ public class Homem : MonoBehaviour
         if (notando < segundosParaNotar) return;
 
         notando = 0f;
+        investigando = false;
         lugarVisto = null;
         Estado = EstadoDoHomem.Perseguindo;
         animator.ResetTrigger("Beber");
@@ -180,9 +183,29 @@ public class Homem : MonoBehaviour
         Ir(ultimoLugar, procurando);
     }
 
+    // Um barulho na casa. Vendo a menina, ele não se distrai.
+    public void Ouvir(Vector3 lugar, float alcance)
+    {
+        if (!isActiveAndEnabled || tela.Ativa) return;
+        if (Estado == EstadoDoHomem.Perseguindo || Estado == EstadoDoHomem.Capturou) return;
+        if (Vector3.Distance(transform.position, lugar) > alcance) return;
+        if (!NavMesh.SamplePosition(lugar, out NavMeshHit chao, 2f, NavMesh.AllAreas)) return;
+
+        ultimoLugar = chao.position;
+        ComecarBusca();
+        investigando = true;
+        fimDaBusca = Time.time + 30f; // limite, caso ele não consiga chegar
+        animator.ResetTrigger("Beber");
+    }
+
     void Procurar()
     {
         if (Estado != EstadoDoHomem.Procurando) return;
+        if (investigando && Chegou())
+        {
+            investigando = false;
+            fimDaBusca = Time.time + segundosInvestigando;
+        }
         if (Time.time > fimDaBusca) { IrAoProximoPonto(); return; }
         if (!Chegou()) return;
 

@@ -36,7 +36,7 @@ public class SonsTests
         Assert.AreEqual(11, portas.Length, "Mudou o número de portas na cena.");
 
         foreach (var p in portas) p.Interagir(interacao);
-        yield return null;
+        yield return new WaitForSeconds(0.45f); // numa delas, a mão precisa chegar à maçaneta
         foreach (var p in portas)
         {
             Assert.IsNotNull(Emissor(p).UltimoSom, $"{p.name} abriu em silêncio.");
@@ -58,7 +58,7 @@ public class SonsTests
     {
         var portao = Object.FindObjectsOfType<Porta>().First(p => p.name == "Porta_Portaozinho");
         portao.Interagir(interacao);
-        yield return null;
+        yield return new WaitForSeconds(0.4f); // a mão força o portão primeiro
         Assert.IsFalse(portao.Aberta);
         Assert.IsNotNull(Emissor(portao).UltimoSom, "Trancado e em silêncio.");
     }

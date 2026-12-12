@@ -23,7 +23,10 @@ public class ItemColetavel : MonoBehaviour, IInteragivel
 
     public void Interagir(Interacao jogador)
     {
-        if (Entregar(jogador)) gameObject.SetActive(false);
+        if (!Entregar(jogador)) return;
+        if (tipo != TipoDeItem.Lanterna) // a lanterna vai para a mão direita, que já tem a sua animação
+            jogador.GetComponent<MaoEsquerda>().PegarItem(gameObject);
+        gameObject.SetActive(false);
     }
 
     // Devolve false quando ela não pode usar o item agora: ele continua na cena.

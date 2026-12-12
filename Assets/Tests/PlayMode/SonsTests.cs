@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 using UnityEditor.SceneManagement;
 #endif
 
-// Testes dos sons das portas e do armário. Conferem qual som toca e quando:
+// Testes dos sons das portas, do armário e da lanterna. Conferem qual som toca e quando:
 // se ele é bom de ouvir, só uma pessoa pode dizer.
 public class SonsTests
 {
@@ -51,6 +51,33 @@ public class SonsTests
         Assert.AreSame(aoAbrir[quarto], Emissor(quarto).UltimoSom, "A batida tocou antes de a porta encostar.");
         yield return new WaitForSeconds(0.6f);
         Assert.AreNotSame(aoAbrir[quarto], Emissor(quarto).UltimoSom, "A porta fechou sem batida.");
+    }
+
+    [UnityTest]
+    public IEnumerator LanternaFazTiqueAoLigarEAoDesligar()
+    {
+        var lanterna = interacao.GetComponent<Lanterna>();
+        var som = Object.FindObjectOfType<LanternaNaMao>().GetComponent<EmissorDeSom>();
+        lanterna.Receber();
+        yield return new WaitForSeconds(1.3f); // ela acaba de pegar
+        Assert.IsNull(som.UltimoSom, "Fez tique sem apertar o botão.");
+
+        lanterna.Alternar();
+        yield return new WaitForSeconds(0.7f);
+        AudioClip aoLigar = som.UltimoSom;
+        Assert.IsNotNull(aoLigar, "Ligou em silêncio.");
+
+        lanterna.Alternar();
+        yield return new WaitForSeconds(0.7f);
+        AudioClip aoDesligar = som.UltimoSom;
+        Assert.AreNotSame(aoLigar, aoDesligar, "Desligou sem o som de desligar.");
+
+        // A pilha acaba sozinha: ninguém apertou o botão, então não há tique.
+        lanterna.Alternar();
+        yield return new WaitForSeconds(0.7f);
+        lanterna.Gastar(9999f);
+        yield return new WaitForSeconds(0.7f);
+        Assert.AreSame(aoLigar, som.UltimoSom, "Fez tique quando a pilha acabou.");
     }
 
     [UnityTest]

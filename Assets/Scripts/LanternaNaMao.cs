@@ -22,6 +22,11 @@ public class LanternaNaMao : MonoBehaviour
     [SerializeField] Transform botao;
     [SerializeField] float cursoDoBotao = 0.0058f; // quanto ele desliza ao ligar, em metros
 
+    [Header("Som do botão")]
+    [SerializeField] EmissorDeSom som;
+    [SerializeField] AudioClip somDeLigar;
+    [SerializeField] AudioClip somDeDesligar;
+
     [Header("Peças que brilham")]
     [SerializeField] Color cor = new Color(1f, 0.66f, 0.32f);
     [SerializeField] Renderer lampadinha;
@@ -97,6 +102,7 @@ public class LanternaNaMao : MonoBehaviour
         mao.SetTrigger("Apertar");
         yield return new WaitForSeconds(polegarAperta);
         acesa = lanterna.Ligada;
+        som.Tocar(acesa ? somDeLigar : somDeDesligar); // o tique, junto com o botão e a luz
         yield return new WaitForSeconds(fimDeApertar - polegarAperta);
         apertando = false;
     }

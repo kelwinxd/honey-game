@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using StarterAssets;
 using UnityEngine;
@@ -14,6 +15,7 @@ public class LanternaNaMaoTests
     GameObject player;
     Lanterna lanterna;
     Transform modelo, botao;
+    GameObject mao;
     Light luz;
     Animator animator;
 
@@ -28,7 +30,9 @@ public class LanternaNaMaoTests
         player = GameObject.FindWithTag("Player");
         player.GetComponent<FirstPersonController>().enabled = false;
         lanterna = player.GetComponent<Lanterna>();
-        modelo = Object.FindObjectOfType<LanternaNaMao>().transform.Find("Lanterna");
+        var visual = Object.FindObjectOfType<LanternaNaMao>().transform;
+        mao = visual.Find("Mao").gameObject;
+        modelo = visual.GetComponentsInChildren<Transform>(true).First(t => t.name == "Lanterna");
         botao = modelo.Find("Botao");
         luz = modelo.Find("Luz").GetComponent<Light>();
         animator = modelo.GetComponent<Animator>();
@@ -39,15 +43,20 @@ public class LanternaNaMaoTests
     [UnityTest]
     public IEnumerator SoApareceDepoisDePegarELigaComOBotao()
     {
-        Assert.IsFalse(modelo.gameObject.activeSelf, "Apareceu na mão antes de ela pegar.");
+        Assert.IsFalse(mao.activeSelf, "A mão apareceu antes de ela pegar a lanterna.");
 
         lanterna.Receber();
         yield return new WaitForSeconds(0.3f);
+        Assert.IsTrue(mao.activeSelf, "A mão não apareceu.");
+        Assert.IsFalse(modelo.gameObject.activeSelf, "A lanterna apareceu antes de a mão chegar nela.");
+        yield return new WaitForSeconds(1f);
         Assert.IsTrue(modelo.gameObject.activeSelf);
         Assert.IsFalse(luz.enabled, "Veio ligada.");
         float desligado = botao.localPosition.z;
 
         lanterna.Alternar();
+        yield return new WaitForSeconds(0.1f);
+        Assert.IsFalse(luz.enabled, "Acendeu antes de o polegar apertar.");
         yield return new WaitForSeconds(0.8f);
         Assert.IsTrue(luz.enabled, "Não iluminou.");
         Assert.AreEqual(0.0058f, botao.localPosition.z - desligado, 0.0005f, "O botão não deslizou.");
@@ -63,7 +72,7 @@ public class LanternaNaMaoTests
     {
         lanterna.Receber();
         lanterna.Alternar();
-        yield return new WaitForSeconds(0.8f);
+        yield return new WaitForSeconds(2f); // pegar, apertar e acender
         Assert.IsTrue(Estado("Acesa"));
 
         lanterna.Gastar(100f);
@@ -84,9 +93,20 @@ public class LanternaNaMaoTests
     {
         lanterna.Receber();
         Colocar(5.5f, 9.5f); // quase encostada na parede do fundo
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(1.5f);
         Assert.IsTrue(Physics.Raycast(Camera.main.transform.position, Vector3.forward, out RaycastHit parede, 2f, 1));
         Assert.Less(luz.transform.position.z, parede.point.z, "A lente atravessou a parede.");
+    }
+
+    [UnityTest]
+    public IEnumerator FicaPresaNaMaoEApontaParaAFrente()
+    {
+        lanterna.Receber();
+        yield return new WaitForSeconds(1.5f);
+        Assert.AreEqual("Encaixe", modelo.parent.name);
+        Assert.Less(modelo.localPosition.magnitude, 0.001f);
+        Assert.AreEqual(1f, modelo.lossyScale.x, 0.01f);
+        Assert.Less(Vector3.Angle(modelo.forward, Camera.main.transform.forward), 10f, "A lanterna está torta na mão.");
     }
 
     bool Estado(string nome) => animator.GetCurrentAnimatorStateInfo(0).IsName(nome);

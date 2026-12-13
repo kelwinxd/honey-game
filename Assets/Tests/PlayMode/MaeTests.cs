@@ -28,7 +28,7 @@ public class MaeTests
     }
 
     [UnityTest]
-    public IEnumerator EstaDeitadaNaCamaERespira()
+    public IEnumerator EstaDesmaiadaNaCamaSemSeMexer()
     {
         var animator = mae.GetComponent<Animator>();
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; // no jogo ela só anima quando aparece na tela
@@ -43,7 +43,10 @@ public class MaeTests
                 maior = Mathf.Max(maior, Vector3.Distance(antes[i], ossos[i].position));
             yield return null;
         }
-        Assert.That(maior, Is.InRange(0.0005f, 0.1f), "Ela precisa respirar, mas sem sair do lugar.");
+        Assert.Less(maior, 0.0005f, "Ela está desmaiada: nada no corpo pode se mexer.");
+
+        // O clipe precisa estar mesmo tocando: sem ele, o modelo ficaria em pé, com os braços abertos.
+        Assert.IsTrue(animator.GetCurrentAnimatorStateInfo(0).IsName("Deitada"));
 
         // A cabeça fica do lado da cabeceira, acima do colchão.
         Transform cabeca = ossos.First(o => o.name.EndsWith("Head"));

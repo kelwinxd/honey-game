@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Mae_CabeloSolto
+    second: {fileID: 2100000, guid: 9c3e0c89bc957dc4fb0cdd89af27380b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Mae_Cilios
     second: {fileID: 2100000, guid: 643bd4d27e271a842aae443c7174c136, type: 2}
   - first:

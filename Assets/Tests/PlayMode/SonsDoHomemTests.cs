@@ -55,6 +55,8 @@ public class SonsDoHomemTests
         homem.enabled = false;
         agente.ResetPath();
         agente.velocity = Vector3.zero;
+        // Com o Homem desligado, ninguém mais atualiza a animação: sem isto ela continuaria andando.
+        homem.GetComponentInChildren<Animator>().SetFloat("Velocidade", 0f);
         yield return new WaitForSeconds(1.5f);
         int antes = sons.PassosDados;
         yield return new WaitForSeconds(1.5f);

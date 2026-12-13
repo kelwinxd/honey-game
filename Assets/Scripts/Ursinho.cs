@@ -14,12 +14,17 @@ public class Ursinho : MonoBehaviour, IInteragivel
     [SerializeField] float forcaMinima = 1.5f; // batida mais fraca que isto não faz barulho
     [SerializeField] EmissorDeSom emissor;
     [SerializeField] AudioClip[] batidas;
+    [SerializeField] AudioClip somDeJogar; // o pano amassando ao sair da mão
+    [SerializeField] AudioClip somDeQuicar; // baixinho: não chama o Homem
+    [SerializeField] float forcaDoQuique = 0.8f;
 
     Rigidbody fisica;
     Transform paiNaCasa;
     Vector3 inicio;
     bool noAr;
+    float podeQuicarEm; // evita vários sons colados na mesma batida
 
+    public bool NaMao { get; private set; }
     public string Acao => "pegar o ursinho";
 
     void Awake()
@@ -48,6 +53,7 @@ public class Ursinho : MonoBehaviour, IInteragivel
     public void Segurar()
     {
         noAr = false;
+        NaMao = true;
         fisica.isKinematic = true;
         // A suavização da física puxaria o ursinho para trás quando ela anda.
         fisica.interpolation = RigidbodyInterpolation.None;
@@ -72,20 +78,30 @@ public class Ursinho : MonoBehaviour, IInteragivel
         fisica.velocity = velocidade;
         fisica.angularVelocity = transform.right * 8f; // gira no ar
         noAr = true;
+        NaMao = false;
+        emissor.Tocar(somDeJogar);
     }
 
-    // A Unity chama quando o corpo encosta em outro. Só a primeira batida forte conta.
+    // A Unity chama quando o corpo encosta em outro. Só a primeira batida forte chama o Homem.
     void OnCollisionEnter(Collision batida)
     {
-        if (!noAr || batida.relativeVelocity.magnitude < forcaMinima) return;
+        float forca = batida.relativeVelocity.magnitude;
+        if (!noAr && !fisica.isKinematic && forca > forcaDoQuique && Time.time > podeQuicarEm)
+        {
+            podeQuicarEm = Time.time + 0.15f;
+            emissor.Tocar(somDeQuicar);
+        }
+        if (!noAr || forca < forcaMinima) return;
         noAr = false;
+        podeQuicarEm = Time.time + 0.15f;
         emissor.Tocar(batidas[Random.Range(0, batidas.Length)]);
-        if (homem != null) homem.Ouvir(transform.position, alcanceDoBarulho);
+        if (homem != null) homem.Ouvir(transform.position, alcanceDoBarulho, this);
     }
 
     void Voltar()
     {
         Segurar();
+        NaMao = false;
         corpo.enabled = true;
         transform.position = inicio;
     }

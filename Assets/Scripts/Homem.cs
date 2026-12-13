@@ -33,6 +33,12 @@ public class Homem : MonoBehaviour
     [SerializeField] float raioDaBusca = 4f;
     [SerializeField] float segundosInvestigando = 7f; // depois de chegar a um barulho
 
+    [Header("Ursinho")]
+    [SerializeField] CabecaDoHomem cabeca;
+    [SerializeField] float segundosEncarando = 6f;
+    [SerializeField] float distanciaDoUrso = 1f;       // para a esta distância dele
+    [SerializeField] float percebeEncarando = 1.5f;    // encarando, só nota a menina mais perto que isto
+
     NavMeshAgent agente;
     VisaoDoHomem visao;
 
@@ -40,9 +46,12 @@ public class Homem : MonoBehaviour
     float esperarAte, notando, viuEm = -99f, fimDaBusca, portaAte;
     bool esperando, bebendo, investigando; // investigando: a caminho de um barulho
     Vector3 ultimoLugar;
+    Ursinho urso; // o ursinho que fez o barulho (null = nenhum)
+    float encararAte;
     Esconderijo lugarVisto; // esconderijo em que ele a viu entrar
 
     public EstadoDoHomem Estado { get; private set; }
+    public bool Encarando { get; private set; } // parado, olhando para o ursinho
 
     void Awake()
     {
@@ -62,6 +71,8 @@ public class Homem : MonoBehaviour
         }
 
         bool ve = visao.Ve(jogadora);
+        if (Encarando && Vector3.Distance(transform.position, jogadora.transform.position) > percebeEncarando)
+            ve = false; // distraído: é a chance de ela fugir
         if (ve)
         {
             viuEm = Time.time;
@@ -100,7 +111,7 @@ public class Homem : MonoBehaviour
 
     void IrAoProximoPonto()
     {
-        investigando = false;
+        EsquecerBarulho();
         Estado = EstadoDoHomem.Patrulhando;
         int total = pontosDeCima.Length + (portaozinho.Trancada ? 0 : pontosDoTerreo.Length);
         int i = proximoPonto % total; // % faz a volta: depois do último vem o primeiro
@@ -119,7 +130,7 @@ public class Homem : MonoBehaviour
         if (notando < segundosParaNotar) return;
 
         notando = 0f;
-        investigando = false;
+        EsquecerBarulho();
         lugarVisto = null;
         Estado = EstadoDoHomem.Perseguindo;
         animator.ResetTrigger("Beber");
@@ -184,16 +195,18 @@ public class Homem : MonoBehaviour
     }
 
     // Um barulho na casa. Vendo a menina, ele não se distrai.
-    public void Ouvir(Vector3 lugar, float alcance)
+    public void Ouvir(Vector3 lugar, float alcance, Ursinho deQuem = null)
     {
         if (!isActiveAndEnabled || tela.Ativa) return;
         if (Estado == EstadoDoHomem.Perseguindo || Estado == EstadoDoHomem.Capturou) return;
         if (Vector3.Distance(transform.position, lugar) > alcance) return;
         if (!NavMesh.SamplePosition(lugar, out NavMeshHit chao, 2f, NavMesh.AllAreas)) return;
 
+        EsquecerBarulho();
         ultimoLugar = chao.position;
         ComecarBusca();
         investigando = true;
+        urso = deQuem;
         fimDaBusca = Time.time + 30f; // limite, caso ele não consiga chegar
         animator.ResetTrigger("Beber");
     }
@@ -201,10 +214,21 @@ public class Homem : MonoBehaviour
     void Procurar()
     {
         if (Estado != EstadoDoHomem.Procurando) return;
-        if (investigando && Chegou())
+        if (urso != null && urso.NaMao) // ela o pegou de volta: não há mais o que olhar
         {
-            investigando = false;
+            EsquecerBarulho();
             fimDaBusca = Time.time + segundosInvestigando;
+        }
+        if (Encarando) { EncararUrso(); return; }
+        if (investigando)
+        {
+            if (urso != null) SeguirUrso();
+            if (Chegou() || (urso != null && PertoDoUrso()))
+            {
+                investigando = false;
+                fimDaBusca = Time.time + segundosInvestigando;
+                if (urso != null) { ComecarAEncarar(); return; }
+            }
         }
         if (Time.time > fimDaBusca) { IrAoProximoPonto(); return; }
         if (!Chegou()) return;
@@ -216,6 +240,50 @@ public class Homem : MonoBehaviour
         }
         else if (Time.time > esperarAte) Ir(PontoPertoDe(ultimoLugar), procurando);
         else OlharEmVolta();
+    }
+
+    // ---------- Ursinho ----------
+
+    // Depois da batida ele ainda quica e rola: o destino acompanha.
+    void SeguirUrso()
+    {
+        if (!NavMesh.SamplePosition(urso.transform.position, out NavMeshHit chao, 2f, NavMesh.AllAreas)) return;
+        if (Vector3.Distance(chao.position, ultimoLugar) < 0.3f) return;
+        ultimoLugar = chao.position;
+        Ir(ultimoLugar, procurando);
+    }
+
+    bool PertoDoUrso()
+    {
+        Vector3 d = urso.transform.position - transform.position;
+        if (new Vector2(d.x, d.z).magnitude > distanciaDoUrso || Mathf.Abs(d.y) > 1.3f) return false;
+        // Com uma parede no meio, ainda não dá para vê-lo: continua andando.
+        return !Physics.Linecast(visao.Olhos, urso.transform.position + Vector3.up * 0.1f, 1,
+                                 QueryTriggerInteraction.Ignore);
+    }
+
+    void ComecarAEncarar()
+    {
+        Encarando = true;
+        encararAte = Time.time + segundosEncarando;
+        agente.ResetPath(); // para de andar
+        cabeca.Alvo = urso.transform;
+    }
+
+    void EncararUrso()
+    {
+        Vector3 d = urso.transform.position - transform.position;
+        d.y = 0f;
+        if (d.sqrMagnitude > 0.01f) // 150 graus por segundo
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 150f * Time.deltaTime);
+        if (Time.time > encararAte) IrAoProximoPonto(); // perdeu o interesse
+    }
+
+    void EsquecerBarulho()
+    {
+        investigando = Encarando = false;
+        urso = null;
+        cabeca.Alvo = null;
     }
 
     Vector3 PontoPertoDe(Vector3 centro)

@@ -67,7 +67,9 @@ public class UrsinhoTests
         Vector3 p = urso.transform.position;
         Assert.That(p.y, Is.InRange(0f, 0.3f), "Não caiu no chão.");
         Assert.Greater(p.z, 6f, "Caiu perto demais.");
-        Assert.IsNotNull(urso.GetComponent<EmissorDeSom>().UltimoSom, "Bateu em silêncio.");
+        // "Jogar" toca ao sair da mão: para provar a batida, o último som tem de ser outro.
+        string som = urso.GetComponent<EmissorDeSom>().UltimoSom.name;
+        Assert.That(som.StartsWith("Batida") || som == "Quique", $"Bateu em silêncio (último som: {som}).");
 
         Colocar(p.x, p.z - 0.9f, p);
         yield return null;
@@ -131,17 +133,56 @@ public class UrsinhoTests
         Assert.AreEqual(EstadoDoHomem.Procurando, homem.Estado, "Não ouviu.");
 
         Time.timeScale = 3f;
-        float limite = Time.time + 12f, perto = 99f;
-        while (Time.time < limite && perto > 1f)
+        float limite = Time.time + 12f;
+        while (Time.time < limite && !homem.Encarando) yield return null;
+        Assert.IsTrue(homem.Encarando, "Não parou para olhar o ursinho.");
+        Assert.Less(Distancia(), 1.2f, "Parou longe dele.");
+
+        // Um segundo para virar; depois, fica parado e de frente para o ursinho.
+        float comeco = Time.time;
+        yield return new WaitForSeconds(1.5f);
+        Vector3 lugar = homem.transform.position;
+        while (homem.Encarando && Time.time < comeco + 20f)
         {
-            perto = Mathf.Min(perto, Vector3.Distance(homem.transform.position, urso.transform.position));
+            Vector3 rumo = urso.transform.position - homem.transform.position;
+            rumo.y = 0f;
+            Assert.Less(Vector3.Angle(homem.transform.forward, rumo), 10f, "Não está olhando para o ursinho.");
+            Assert.Less(Vector3.Distance(lugar, homem.transform.position), 0.1f, "Saiu andando.");
             yield return null;
         }
-        Assert.Less(perto, 1f, "Não foi até a batida.");
-
-        limite = Time.time + 20f;
-        while (Time.time < limite && homem.Estado != EstadoDoHomem.Patrulhando) yield return null;
+        Assert.That(Time.time - comeco, Is.InRange(5f, 8f), "Olhou por pouco tempo, ou não parou mais.");
         Assert.AreEqual(EstadoDoHomem.Patrulhando, homem.Estado, "Não voltou a patrulhar.");
+    }
+
+    [UnityTest]
+    public IEnumerator EncarandoOUrsinhoEleSoNotaAMeninaDePerto()
+    {
+        Colocar(2.3f, 1.2f, new Vector3(2.3f, 1.07f, 5f));
+        homem.GetComponent<NavMeshAgent>().Warp(new Vector3(5.5f, 0f, 5f));
+        yield return null;
+        urso.transform.position = new Vector3(5.5f, 0.6f, 6.5f);
+        urso.Soltar(urso.transform.position, Vector3.down * 3f);
+        float limite = Time.time + 6f;
+        while (Time.time < limite && !homem.Encarando) yield return null;
+        Assert.IsTrue(homem.Encarando);
+        yield return new WaitForSeconds(1f);
+
+        // Bem na frente dele, a 3 metros: ele continua hipnotizado.
+        Vector3 h = homem.transform.position, f = homem.transform.forward;
+        Colocar(h.x + f.x * 3f, h.z + f.z * 3f, h);
+        yield return new WaitForSeconds(2f);
+        Assert.IsTrue(homem.Encarando, "Largou o ursinho ao vê-la de longe.");
+
+        Colocar(h.x + f.x * 1.3f, h.z + f.z * 1.3f, h); // colada nele, aí não tem jeito
+        yield return new WaitForSeconds(0.6f);
+        Assert.IsFalse(homem.Encarando);
+        Assert.That(homem.Estado, Is.EqualTo(EstadoDoHomem.Perseguindo).Or.EqualTo(EstadoDoHomem.Capturou));
+    }
+
+    float Distancia()
+    {
+        Vector3 d = urso.transform.position - homem.transform.position;
+        return new Vector2(d.x, d.z).magnitude;
     }
 
     [UnityTest]

@@ -26828,6 +26828,9 @@ MonoBehaviour:
   batidas:
   - {fileID: 8300000, guid: 1399c5bcf408d594784d1054c26a0406, type: 3}
   - {fileID: 8300000, guid: fe1c8af05b62a1140a0021cd9a9f8c25, type: 3}
+  somDeJogar: {fileID: 8300000, guid: 8b85f1e846d108b4eac901b49e702bb3, type: 3}
+  somDeQuicar: {fileID: 8300000, guid: 87ec1dfb7557acc428ca1167cd8b4281, type: 3}
+  forcaDoQuique: 0.8
 --- !u!114 &589899166
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36736,6 +36739,12 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 846184461}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &846504002 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5607733908215695382, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+    type: 3}
+  m_PrefabInstance: {fileID: 1368790477}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &847247156
 GameObject:
   m_ObjectHideFlags: 0
@@ -62034,6 +62043,12 @@ Transform:
   - {fileID: 1373280531}
   m_Father: {fileID: 1399675680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1360094785 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1241629526038544926, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+    type: 3}
+  m_PrefabInstance: {fileID: 1368790477}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1366942777
 Mesh:
   m_ObjectHideFlags: 0
@@ -62295,6 +62310,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1368790483}
+    - targetCorrespondingSourceObject: {fileID: 1416063528069427474, guid: 500dbb9a9ea5ec54a85c79ea1173c918,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1368790484}
   m_SourcePrefab: {fileID: 100100000, guid: 500dbb9a9ea5ec54a85c79ea1173c918, type: 3}
 --- !u!1 &1368790478 stripped
 GameObject:
@@ -62349,6 +62368,10 @@ MonoBehaviour:
   segundosProcurando: 12
   raioDaBusca: 4
   segundosInvestigando: 7
+  cabeca: {fileID: 1368790484}
+  segundosEncarando: 6
+  distanciaDoUrso: 1
+  percebeEncarando: 1.5
 --- !u!114 &1368790481
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -62442,6 +62465,22 @@ MonoBehaviour:
     m_Bits: 1
   tomLivre: 22000
   tomAbafado: 900
+--- !u!114 &1368790484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1368790478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 437cf5f5e1ceec44da9fb1505ce78d6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pescoco: {fileID: 846504002}
+  cabeca: {fileID: 1360094785}
+  anguloMaximo: 55
+  rapidez: 3
 --- !u!1001 &1373280530
 PrefabInstance:
   m_ObjectHideFlags: 0

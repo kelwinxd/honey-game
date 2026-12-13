@@ -98,6 +98,7 @@ public class PortaozinhoTests
 
         // A descida da escada é testada em TerreoTests: aqui ela já começa perto da porta da frente.
         Colocar(8.05f, 1.5f, -2.83f);
+        CenaDeTeste.SemTrancas();
         Object.FindObjectsOfType<Porta>().First(p => p.name == "Porta_Frente").Interagir(interacao);
         yield return new WaitForSeconds(1.2f);
         Assert.IsFalse(tela.Ativa, "A tela final apareceu antes de ela sair.");

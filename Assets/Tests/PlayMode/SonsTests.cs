@@ -32,6 +32,7 @@ public class SonsTests
     public IEnumerator TodaPortaFazBarulhoAoAbrirEAoFechar()
     {
         interacao.GetComponent<Inventario>().Guardar(TipoDeItem.ChaveDoPortaozinho);
+        CenaDeTeste.SemTrancas();
         var portas = Object.FindObjectsOfType<Porta>();
         Assert.AreEqual(11, portas.Length, "Mudou o número de portas na cena.");
 

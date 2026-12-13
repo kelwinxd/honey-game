@@ -8,6 +8,7 @@ public class Porta : MonoBehaviour, IInteragivel
     [SerializeField] string nome = "a porta";
     [SerializeField] bool trancada;
     [SerializeField] TipoDeItem chave = TipoDeItem.ChaveDoPortaozinho;
+    [SerializeField] Tranca[] trancas; // só na porta da frente: enquanto faltar uma, ela não abre
     [SerializeField] float anguloAberta = 90f;
     [SerializeField] float segundos = 0.7f;
     [SerializeField] BoxCollider folha;
@@ -24,13 +25,23 @@ public class Porta : MonoBehaviour, IInteragivel
     bool movendo;
 
     public bool Aberta { get; private set; }
-    public bool Trancada => trancada;
+    public bool Trancada => trancada || TrancasFechadas > 0;
+    int TrancasFechadas
+    {
+        get
+        {
+            int n = 0;
+            foreach (var t in trancas) if (!t.Aberta) n++;
+            return n;
+        }
+    }
+
     public string Acao => movendo ? "" : (Aberta ? "fechar " : "abrir ") + nome;
 
     public void Interagir(Interacao jogador)
     {
         if (movendo) return;
-        if (trancada && !Destrancar(jogador)) return;
+        if (Trancada && !Destrancar(jogador)) return;
         StartCoroutine(AbrirComAMao(jogador));
     }
 
@@ -53,12 +64,19 @@ public class Porta : MonoBehaviour, IInteragivel
     // O Homem usa este: só abre, nunca fecha.
     public void Abrir()
     {
-        if (!movendo && !trancada && !Aberta) StartCoroutine(Girar());
+        if (!movendo && !Trancada && !Aberta) StartCoroutine(Girar());
     }
 
     bool Destrancar(Interacao jogador)
     {
         if (jogador == null) return false;
+        int faltam = TrancasFechadas;
+        if (faltam > 0)
+        {
+            StartCoroutine(SomDeTrancada(EsperaDaMao(jogador, true)));
+            jogador.Avisar(faltam == 1 ? "Ainda falta uma tranca" : $"Trancada. Faltam {faltam} trancas");
+            return false;
+        }
         if (!jogador.GetComponent<Inventario>().Tem(chave))
         {
             StartCoroutine(SomDeTrancada(EsperaDaMao(jogador, true)));

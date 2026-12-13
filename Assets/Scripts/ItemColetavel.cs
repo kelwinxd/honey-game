@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Itens novos entram sempre no fim: a cena guarda o número, não o nome.
-public enum TipoDeItem { Lanterna, Pilha, ChaveDoPortaozinho }
+public enum TipoDeItem { Lanterna, Pilha, ChaveDoPortaozinho, Alicate, ChaveDoCadeado }
 
 // Item que some da cena e vai para a jogadora.
 public class ItemColetavel : MonoBehaviour, IInteragivel
@@ -16,6 +16,7 @@ public class ItemColetavel : MonoBehaviour, IInteragivel
             {
                 case TipoDeItem.Lanterna: return "pegar a lanterna";
                 case TipoDeItem.Pilha: return "pegar a pilha";
+                case TipoDeItem.Alicate: return "pegar o alicate";
                 default: return "pegar a chave";
             }
         }
@@ -50,7 +51,9 @@ public class ItemColetavel : MonoBehaviour, IInteragivel
 
             default:
                 jogador.GetComponent<Inventario>().Guardar(tipo);
-                jogador.Avisar("A chave do portãozinho!");
+                jogador.Avisar(tipo == TipoDeItem.Alicate ? "Um alicate! Corta até corrente"
+                    : tipo == TipoDeItem.ChaveDoCadeado ? "Uma chave pequena. Deve ser do cadeado da porta"
+                    : "A chave do portãozinho!");
                 return true;
         }
     }

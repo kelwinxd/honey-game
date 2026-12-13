@@ -9,4 +9,10 @@ public static class CenaDeTeste
         var homem = Object.FindObjectOfType<Homem>();
         if (homem != null) homem.gameObject.SetActive(false);
     }
+
+    // Para os testes que só precisam passar pela porta da frente.
+    public static void SemTrancas()
+    {
+        foreach (var t in Object.FindObjectsOfType<Tranca>()) t.Abrir();
+    }
 }

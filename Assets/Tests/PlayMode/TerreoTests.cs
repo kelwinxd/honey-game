@@ -31,6 +31,7 @@ public class TerreoTests
         controller = player.GetComponent<CharacterController>();
         comandos = player.GetComponent<StarterAssetsInputs>();
 
+        CenaDeTeste.SemTrancas();
         // Abre todas as portas; a do portãozinho precisa da chave.
         player.GetComponent<Inventario>().Guardar(TipoDeItem.ChaveDoPortaozinho);
         foreach (var porta in Object.FindObjectsOfType<Porta>())

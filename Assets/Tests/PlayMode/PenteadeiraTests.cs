@@ -24,27 +24,28 @@ public class PenteadeiraTests
         var interacao = player.GetComponent<Interacao>();
         var gaveta = Object.FindObjectOfType<Gaveta>();
         Vector3 fechada = gaveta.transform.position;
+        Transform movel = GameObject.Find("Penteadeira").transform; // a frente dele é o forward
 
         // Anda contra o móvel: ela tem de parar antes da parede.
         player.GetComponent<FirstPersonController>().enabled = false;
         corpo.enabled = false;
-        player.transform.position = new Vector3(2.75f, 0.17f, 4.4f);
+        player.transform.position = movel.position + movel.forward * 1.5f + Vector3.up * 0.17f;
         corpo.enabled = true;
         for (int i = 0; i < 40; i++)
         {
-            corpo.Move(Vector3.forward * 0.05f);
+            corpo.Move(movel.forward * -0.05f);
             yield return null;
         }
-        Assert.Less(player.transform.position.z, 5.3f, "Atravessou a penteadeira.");
+        Assert.Greater(movel.InverseTransformPoint(player.transform.position).z, 0.6f, "Atravessou a penteadeira.");
 
-        yield return Mirar(player, gaveta);
+        yield return Mirar(player, gaveta, movel);
         Assert.AreSame(gaveta, interacao.Alvo, "Não consegue mirar na gaveta fechada.");
         interacao.TentarInteragir();
         yield return new WaitForSeconds(0.9f);
         Assert.IsTrue(gaveta.Aberta);
-        Assert.AreEqual(0.24f, fechada.z - gaveta.transform.position.z, 0.01f, "Não abriu para o lado do quarto.");
+        Assert.AreEqual(0.24f, Vector3.Dot(gaveta.transform.position - fechada, movel.forward), 0.01f, "Não abriu para o lado do quarto.");
 
-        yield return Mirar(player, gaveta);
+        yield return Mirar(player, gaveta, movel);
         Assert.AreSame(gaveta, interacao.Alvo, "Não consegue mirar na gaveta aberta.");
         interacao.TentarInteragir();
         yield return new WaitForSeconds(0.9f);
@@ -52,11 +53,11 @@ public class PenteadeiraTests
         Assert.Less(Vector3.Distance(fechada, gaveta.transform.position), 0.001f, "Não voltou ao lugar.");
     }
 
-    static IEnumerator Mirar(GameObject player, Gaveta gaveta)
+    static IEnumerator Mirar(GameObject player, Gaveta gaveta, Transform movel)
     {
         Transform olhos = player.transform.Find("PlayerCameraRoot");
         Vector3 alvo = gaveta.GetComponent<Collider>().bounds.center;
-        player.transform.rotation = Quaternion.identity;
+        player.transform.rotation = Quaternion.LookRotation(-movel.forward);
         olhos.LookAt(alvo);
         yield return new WaitForSeconds(0.1f);
     }

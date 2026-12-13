@@ -21,7 +21,7 @@ public class Ursinho : MonoBehaviour, IInteragivel
 
     Rigidbody fisica;
     Transform paiNaCasa;
-    Vector3 inicio;
+    Vector3 inicio, escala;
     bool noAr;
     float podeQuicarEm; // evita vários sons colados na mesma batida
 
@@ -36,6 +36,7 @@ public class Ursinho : MonoBehaviour, IInteragivel
         fisica.interpolation = RigidbodyInterpolation.None;
         paiNaCasa = transform.parent;
         inicio = transform.position;
+        escala = transform.localScale;
         foreach (var c in daJogadora) Physics.IgnoreCollision(corpo, c);
     }
 
@@ -71,6 +72,7 @@ public class Ursinho : MonoBehaviour, IInteragivel
             transform.position = olhos + ateAMao.normalized * parede.distance;
 
         transform.SetParent(paiNaCasa, true);
+        transform.localScale = escala; // a mão virada do Outro Lado o deixaria do avesso
         corpo.enabled = true;
         // Avisa a física de onde ele está agora; sem isto, ela o devolveria à última posição que conhece.
         fisica.position = transform.position;
@@ -95,11 +97,13 @@ public class Ursinho : MonoBehaviour, IInteragivel
         }
         if (!noAr || forca < forcaMinima) return;
         noAr = false;
+        bool quebrouVidro = Vidro.Bater(batida.GetContact(0).point);
         podeQuicarEm = Time.time + 0.15f;
         ApitoTocado = apitos[Random.Range(0, apitos.Length)];
         emissor.Tocar(ApitoTocado); // os dois sons começam juntos e se misturam
         emissor.Tocar(batidas[Random.Range(0, batidas.Length)]);
-        if (homem != null) homem.Ouvir(transform.position, alcanceDoBarulho, this);
+        // Se quebrou um vidro, ele já foi chamado por um barulho maior.
+        if (homem != null && !quebrouVidro) homem.Ouvir(transform.position, alcanceDoBarulho, this);
     }
 
     void Voltar()

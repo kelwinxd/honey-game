@@ -81,7 +81,8 @@ public class MaoEsquerda : MonoBehaviour
 
         // A animação é sempre igual, a 50 cm dos olhos. Acha o ponto dessa distância que, na tela,
         // cobre a coisa, e desloca a mão até lá (sem exagerar).
-        Vector3 vista = olhos.InverseTransformPoint(coisa);
+        // Pelo suporte da mão, e não pela câmera: no Outro Lado ele está virado, e a conta continua certa.
+        Vector3 vista = mao.transform.parent.InverseTransformPoint(coisa);
         Vector3 naTela = vista * (noClipe.z / Mathf.Max(vista.z, 0.1f));
         Vector3 falta = naTela - noClipe;
         Vector3 ajuste = new Vector3(Limitar(falta.x, ajusteMaximo.x), Mathf.Min(Limitar(falta.y, ajusteMaximo.y), subirAte), 0f);
@@ -225,6 +226,8 @@ public class MaoEsquerda : MonoBehaviour
     static IEnumerator Deslizar(Transform coisa, Transform encaixe, float segundos, bool pausado = false)
     {
         coisa.SetParent(encaixe, true);
+        Vector3 e = coisa.localScale; // no Outro Lado o suporte está virado; na mão, a coisa fica de pé
+        coisa.localScale = new Vector3(Mathf.Abs(e.x), Mathf.Abs(e.y), Mathf.Abs(e.z));
         Vector3 p = coisa.localPosition;
         Quaternion r = coisa.localRotation;
         for (float t = 0f; t < 1f; t += (pausado ? Time.unscaledDeltaTime : Time.deltaTime) / segundos)

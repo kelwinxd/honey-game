@@ -8,6 +8,7 @@ public class ZonaDeSaida : MonoBehaviour
 
     void OnTriggerEnter(Collider outro)
     {
+        if (OutroLado.Ativo) return; // do Outro Lado, a rua não é a fuga
         var jogador = outro.GetComponentInParent<Interacao>();
         if (jogador != null) telaFinal.Mostrar(jogador);
     }

@@ -262,8 +262,10 @@ public class Homem : MonoBehaviour
     }
 
     // Um barulho na casa. Vendo a menina, ele não se distrai.
-    public void Ouvir(Vector3 lugar, float alcance, Ursinho deQuem = null)
+    // atravessa: um vidro quebrando se ouve dos dois lados; o resto do que ela faz no Outro Lado, não.
+    public void Ouvir(Vector3 lugar, float alcance, Ursinho deQuem = null, bool atravessa = false)
     {
+        if (OutroLado.Ativo && !atravessa) return;
         if (!isActiveAndEnabled || tela.Ativa || Manso) return;
         if (Estado == EstadoDoHomem.Perseguindo || Estado == EstadoDoHomem.Capturou) return;
         if (Vector3.Distance(transform.position, lugar) > alcance) return;

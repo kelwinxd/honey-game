@@ -20,6 +20,19 @@ namespace StarterAssets
 		public bool cursorLocked = true;
 		public bool cursorInputForLook = true;
 
+		// My Honey: no Outro Lado a imagem aparece de ponta-cabeca, entao cima e baixo trocam no mouse.
+		private bool dePontaCabeca;
+		public bool DePontaCabeca
+		{
+			get { return dePontaCabeca; }
+			set
+			{
+				if (dePontaCabeca == value) return;
+				dePontaCabeca = value;
+				look.y = -look.y; // o mouse pode estar em movimento durante a troca
+			}
+		}
+
 #if ENABLE_INPUT_SYSTEM
 		public void OnMove(InputValue value)
 		{
@@ -54,6 +67,7 @@ namespace StarterAssets
 		public void LookInput(Vector2 newLookDirection)
 		{
 			look = newLookDirection;
+			if (dePontaCabeca) look.y = -look.y;
 		}
 
 		public void JumpInput(bool newJumpState)

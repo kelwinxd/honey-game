@@ -49,7 +49,7 @@ public class Lampada : MonoBehaviour
     // LateUpdate roda depois do Animator: o brilho já é o deste frame.
     void LateUpdate()
     {
-        float b = Brilho;
+        float b = OutroLado.Ativo ? 0f : Brilho; // do Outro Lado, nenhuma lâmpada funciona
         luz.intensity = forcaDaLuz * b;
         luz.enabled = b > 0.01f && DaParaVer(); // desligada, não gasta processamento
 

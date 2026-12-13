@@ -37,6 +37,10 @@ public class JanelaTests
         yield return null;
     }
 
+    // O vidro (passagem para o Outro Lado) também tem um emissor: aqui interessa o da janela.
+    static EmissorDeSom Som(Janela janela) =>
+        System.Array.Find(janela.GetComponentsInChildren<EmissorDeSom>(), e => e.GetComponent<Vidro>() == null);
+
     [UnityTest]
     public IEnumerator AbreEFechaComAMao()
     {
@@ -55,14 +59,14 @@ public class JanelaTests
             Assert.IsTrue(janela.Aberta);
             Assert.AreEqual(0.5f, folha.position.y - fechada, 0.01f, "A folha não subiu meio metro.");
             Assert.IsFalse(mao.activeSelf, "A mão ficou na tela.");
-            AudioClip aoAbrir = janela.GetComponentInChildren<EmissorDeSom>().UltimoSom;
+            AudioClip aoAbrir = Som(janela).UltimoSom;
             Assert.IsNotNull(aoAbrir, "Abriu em silêncio.");
 
             interacao.TentarInteragir();
             yield return new WaitForSeconds(1.6f);
             Assert.IsFalse(janela.Aberta);
             Assert.AreEqual(fechada, folha.position.y, 0.01f, "A folha não desceu.");
-            Assert.AreNotSame(aoAbrir, janela.GetComponentInChildren<EmissorDeSom>().UltimoSom);
+            Assert.AreNotSame(aoAbrir, Som(janela).UltimoSom);
         }
     }
 

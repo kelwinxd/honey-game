@@ -14,6 +14,7 @@ public class VisaoDoHomem : MonoBehaviour
     public bool Ve(Esconder jogadora)
     {
         if (jogadora.Escondida) return false;
+        if (OutroLado.Ativo || OutroLado.Atravessando) return false; // ela não está mais na casa dele
 
         Vector3 ate = jogadora.transform.position - transform.position;
         if (ate.magnitude > alcance) return false;

@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// A mão esquerda da menina: abre maçanetas e janelas, pega coisas pequenas e segura o ursinho.
+// A mão esquerda da menina: abre maçanetas e janelas, pega coisas pequenas, lê bilhetes e segura o ursinho.
 // Só aparece enquanto está fazendo alguma coisa. Com o ursinho, ela está ocupada:
 // portas, janelas e itens funcionam do mesmo jeito, só que sem a animação.
 public class MaoEsquerda : MonoBehaviour
@@ -28,6 +28,7 @@ public class MaoEsquerda : MonoBehaviour
 
     Esconder esconder;
     Vector3 lugarDaMao;
+    Transform papel; // o bilhete que ela está lendo
     bool ocupada, estavaPreso;
 
     public Ursinho Urso { get; private set; } // null = não está segurando
@@ -89,12 +90,16 @@ public class MaoEsquerda : MonoBehaviour
     // Recebe uma cópia só visual do item: o de verdade já foi para o inventário.
     public void PegarItem(GameObject item)
     {
-        if (!Livre) return;
+        if (Livre) StartCoroutine(LevarItem(Copiar(item)));
+    }
+
+    static Transform Copiar(GameObject item)
+    {
         var copia = Instantiate(item, item.transform.position, item.transform.rotation);
         copia.transform.localScale = item.transform.lossyScale;
         foreach (var c in copia.GetComponentsInChildren<Collider>()) c.enabled = false;
         foreach (var s in copia.GetComponentsInChildren<MonoBehaviour>()) s.enabled = false;
-        StartCoroutine(LevarItem(copia.transform));
+        return copia.transform;
     }
 
     IEnumerator LevarItem(Transform item)
@@ -104,6 +109,43 @@ public class MaoEsquerda : MonoBehaviour
         yield return Deslizar(item, encaixeItem, Segundos(4));
         yield return new WaitForSeconds(Segundos(17));
         Destroy(item.gameObject);
+        Guardar();
+    }
+
+    // ---------- Bilhetes ----------
+
+    // Aqui o jogo está pausado: tudo usa o tempo real (Realtime), que não para.
+    // luz: quanto a folha clareia na mão, para dar para ler no escuro.
+    public IEnumerator PegarPapel(GameObject original, Color luz)
+    {
+        papel = Copiar(original);
+        original.SetActive(false);
+        Mostrar("PegarBilhete", 1f, Vector3.zero, true);
+        yield return new WaitForSecondsRealtime(Segundos(9));
+        yield return Deslizar(papel, encaixeItem, Segundos(3), true);
+        yield return Clarear(papel.GetComponentInChildren<Renderer>(), luz, Segundos(18));
+        Mostrar("LerBilhete", 1f, Vector3.zero, true); // repete até ela guardar
+    }
+
+    static IEnumerator Clarear(Renderer folha, Color luz, float segundos)
+    {
+        // O bloco muda a cor só desta folha, sem mexer no material que as outras usam.
+        var bloco = new MaterialPropertyBlock();
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / segundos)
+        {
+            bloco.SetColor("_EmissionColor", luz * t);
+            folha.SetPropertyBlock(bloco);
+            yield return null;
+        }
+        bloco.SetColor("_EmissionColor", luz);
+        folha.SetPropertyBlock(bloco);
+    }
+
+    public IEnumerator GuardarPapel()
+    {
+        Mostrar("GuardarBilhete", 1f, Vector3.zero, true);
+        yield return new WaitForSecondsRealtime(Segundos(20));
+        Destroy(papel.gameObject);
         Guardar();
     }
 
@@ -148,11 +190,12 @@ public class MaoEsquerda : MonoBehaviour
 
     static float Segundos(float quadros) => quadros / 30f; // as animações têm 30 quadros por segundo
 
-    void Mostrar(string clipe, float ritmo, Vector3 ajuste)
+    void Mostrar(string clipe, float ritmo, Vector3 ajuste, bool pausado = false)
     {
         ocupada = true;
         mao.transform.localPosition = lugarDaMao + ajuste;
         mao.gameObject.SetActive(true);
+        mao.updateMode = pausado ? AnimatorUpdateMode.UnscaledTime : AnimatorUpdateMode.Normal;
         mao.speed = ritmo;
         mao.Play(clipe, 0, 0f);
         mao.Update(0f); // já começa na pose certa, sem piscar um quadro na pose antiga
@@ -171,12 +214,12 @@ public class MaoEsquerda : MonoBehaviour
     }
 
     // Prende a coisa no osso da mão e a traz aos poucos, para ela não dar um salto.
-    static IEnumerator Deslizar(Transform coisa, Transform encaixe, float segundos)
+    static IEnumerator Deslizar(Transform coisa, Transform encaixe, float segundos, bool pausado = false)
     {
         coisa.SetParent(encaixe, true);
         Vector3 p = coisa.localPosition;
         Quaternion r = coisa.localRotation;
-        for (float t = 0f; t < 1f; t += Time.deltaTime / segundos)
+        for (float t = 0f; t < 1f; t += (pausado ? Time.unscaledDeltaTime : Time.deltaTime) / segundos)
         {
             coisa.localPosition = Vector3.Lerp(p, Vector3.zero, t);
             coisa.localRotation = Quaternion.Slerp(r, Quaternion.identity, t);

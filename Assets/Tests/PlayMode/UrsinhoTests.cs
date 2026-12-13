@@ -70,6 +70,7 @@ public class UrsinhoTests
         // "Jogar" toca ao sair da mão: para provar a batida, o último som tem de ser outro.
         string som = urso.GetComponent<EmissorDeSom>().UltimoSom.name;
         Assert.That(som.StartsWith("Batida") || som == "Quique", $"Bateu em silêncio (último som: {som}).");
+        Assert.IsNotNull(urso.ApitoTocado, "Bateu sem o som fino de pelúcia.");
 
         Colocar(p.x, p.z - 0.9f, p);
         yield return null;

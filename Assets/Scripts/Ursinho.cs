@@ -14,6 +14,7 @@ public class Ursinho : MonoBehaviour, IInteragivel
     [SerializeField] float forcaMinima = 1.5f; // batida mais fraca que isto não faz barulho
     [SerializeField] EmissorDeSom emissor;
     [SerializeField] AudioClip[] batidas;
+    [SerializeField] AudioClip[] apitos; // o som fino do bichinho espremido; toca junto com a batida
     [SerializeField] AudioClip somDeJogar; // o pano amassando ao sair da mão
     [SerializeField] AudioClip somDeQuicar; // baixinho: não chama o Homem
     [SerializeField] float forcaDoQuique = 0.8f;
@@ -25,6 +26,7 @@ public class Ursinho : MonoBehaviour, IInteragivel
     float podeQuicarEm; // evita vários sons colados na mesma batida
 
     public bool NaMao { get; private set; }
+    public AudioClip ApitoTocado { get; private set; } // os testes consultam
     public string Acao => "pegar o ursinho";
 
     void Awake()
@@ -94,6 +96,8 @@ public class Ursinho : MonoBehaviour, IInteragivel
         if (!noAr || forca < forcaMinima) return;
         noAr = false;
         podeQuicarEm = Time.time + 0.15f;
+        ApitoTocado = apitos[Random.Range(0, apitos.Length)];
+        emissor.Tocar(ApitoTocado); // os dois sons começam juntos e se misturam
         emissor.Tocar(batidas[Random.Range(0, batidas.Length)]);
         if (homem != null) homem.Ouvir(transform.position, alcanceDoBarulho, this);
     }

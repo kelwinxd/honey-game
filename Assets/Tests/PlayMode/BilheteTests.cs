@@ -80,6 +80,7 @@ public class BilheteTests
     public IEnumerator LendoOHomemFicaParadoEDepoisVoltaAAndar()
     {
         FicarDiante();
+        interacao.enabled = false; // um E digitado no teclado durante o teste guardaria o bilhete
         homem.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(new Vector3(5.5f, 0f, 2f)); // longe, no corredor
         // Mudá-lo de lugar apaga a rota: ele faz a pausa do ponto (ou bebe) e só então anda.
         var agente = homem.GetComponent<UnityEngine.AI.NavMeshAgent>();
@@ -90,10 +91,10 @@ public class BilheteTests
         Vector3 lugar = homem.transform.position;
         int passos = homem.GetComponent<SonsDoHomem>().PassosDados;
         yield return new WaitForSecondsRealtime(2.5f);
-        Assert.IsTrue(bilhete.Lendo);
+        Assert.IsTrue(bilhete.Lendo, $"Não está lendo (ts {Time.timeScale}, Homem {homem.Estado}).");
         Assert.Less(Vector3.Distance(lugar, homem.transform.position), 0.01f, "Andou durante a leitura.");
         Assert.AreEqual(passos, homem.GetComponent<SonsDoHomem>().PassosDados, "Deu passos durante a leitura.");
-        Assert.IsTrue(AudioListener.pause);
+        Assert.IsTrue(AudioListener.pause, "Os sons não pararam.");
 
         bilhete.Interagir(interacao);
         yield return new WaitForSecondsRealtime(2f);

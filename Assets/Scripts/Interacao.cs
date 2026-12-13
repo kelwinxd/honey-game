@@ -19,7 +19,11 @@ public class Interacao : MonoBehaviour
     public string Aviso => Time.time < avisoAte ? aviso : "";
 
     void OnEnable() => tecla.Enable();
-    void OnDisable() => tecla.Disable();
+    void OnDisable()
+    {
+        tecla.Disable();
+        Alvo = null; // senão o "Aperte E para..." ficaria parado na tela
+    }
 
     void Update()
     {

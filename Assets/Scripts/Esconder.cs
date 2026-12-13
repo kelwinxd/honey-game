@@ -27,6 +27,7 @@ public class Esconder : MonoBehaviour
     public Esconderijo Lugar => lugar;
     public Vector3 PontoDeEntrada => posicaoAntes; // onde ela estava ao entrar no esconderijo
     public Vector3 Olhos => olhos.position;
+    public Transform PontoDosOlhos => olhos;
 
     void Awake()
     {
@@ -71,6 +72,34 @@ public class Esconder : MonoBehaviour
     public void OlharPara(Vector3 ponto, float quanto)
     {
         olhos.rotation = Quaternion.Slerp(olhos.rotation, Quaternion.LookRotation(ponto - olhos.position), quanto);
+    }
+
+    // O Homem a pegou: para tudo, até uma passagem para dentro ou para fora do esconderijo.
+    public void SerPega()
+    {
+        if (lugar == null) olharAntes = olhos.localRotation;
+        StopAllCoroutines();
+        enabled = false;
+    }
+
+    // Ela acorda em outro lugar. Se estava num esconderijo, ele fica livre e fechado.
+    public void Acordar(Vector3 posicao, Quaternion rotacao)
+    {
+        if (lugar != null)
+        {
+            lugar.AbrirFolhas(0f);
+            lugar.Ocupado = false;
+            lugar = null;
+        }
+        movendo = false;
+        interacao.AlvoFixo = null;
+        interacao.Travada = false;
+
+        controller.enabled = false; // ligado, ele a puxaria de volta ao lugar antigo
+        transform.SetPositionAndRotation(posicao, rotacao);
+        olhos.localRotation = olharAntes;
+        Controlar(true);
+        enabled = true;
     }
 
     public void Sair()

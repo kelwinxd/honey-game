@@ -19,6 +19,7 @@ public class HomemIATests
     NavMeshAgent agente;
     VisaoDoHomem visao;
     TelaFinal tela;
+    SegundaChance chance;
     GameObject player;
     CharacterController controller;
     Esconder esconder;
@@ -34,6 +35,7 @@ public class HomemIATests
         agente = homem.GetComponent<NavMeshAgent>();
         visao = homem.GetComponent<VisaoDoHomem>();
         tela = Object.FindObjectOfType<TelaFinal>();
+        chance = Object.FindObjectOfType<SegundaChance>();
         player = GameObject.FindWithTag("Player");
         controller = player.GetComponent<CharacterController>();
         esconder = player.GetComponent<Esconder>();
@@ -66,7 +68,7 @@ public class HomemIATests
         Assert.IsTrue(foiAoBanheiro, "Não entrou no banheiro.");
         Assert.IsTrue(foiAosBrinquedos, "Não entrou nos brinquedos.");
         Assert.IsTrue(foiAoQuarto, "Não entrou no quarto da criança.");
-        Assert.IsFalse(tela.Ativa, "Pegou a menina escondida sem ter visto onde ela entrou.");
+        Assert.IsFalse(chance.JaFoiPega, "Pegou a menina escondida sem ter visto onde ela entrou.");
     }
 
     [UnityTest]
@@ -112,25 +114,44 @@ public class HomemIATests
     }
 
     [UnityTest]
-    public IEnumerator PersegueCapturaEDaParaRecomecar()
+    public IEnumerator NaPrimeiraElaAcordaNoQuartoENaSegundaEFimDeJogo()
     {
-        Colocar(5.5f, 2f);
-        agente.Warp(new Vector3(5.5f, 0f, 8f));
-        homem.transform.forward = Vector3.back;
+        Vector3 cama = player.transform.position;
+        Vector3 quartoDele = homem.transform.position;
+        var inventario = player.GetComponent<Inventario>();
+        var legenda = GameObject.Find("HUD/Legenda").GetComponent<UnityEngine.UI.Text>();
+        inventario.Guardar(TipoDeItem.ChaveDoPortaozinho);
 
-        yield return EsperarEstado(EstadoDoHomem.Perseguindo, 2f);
-        Assert.IsFalse(tela.Ativa, "Capturou de longe.");
-        yield return EsperarEstado(EstadoDoHomem.Capturou, 5f);
-        Assert.IsTrue(tela.Ativa);
+        // 1ª captura: ele avisa e ela acorda no quarto, com o que já tinha achado.
+        yield return SerPegaNoCorredor();
+        Assert.IsTrue(chance.JaFoiPega);
+        Assert.IsFalse(tela.Ativa, "Acabou o jogo na primeira captura.");
+        StringAssert.Contains("mocinha", legenda.text, "A fala dele não apareceu.");
         yield return new WaitForSeconds(1f);
         Assert.Greater(Vector3.Distance(homem.transform.position, player.transform.position), 0.6f,
             "Atravessou a menina ao capturar.");
 
+        yield return EsperarAcordar();
+        Assert.Less(Vector3.Distance(cama, player.transform.position), 0.3f, "Não acordou no quarto.");
+        Assert.Less(Vector3.Distance(quartoDele, homem.transform.position), 1.5f, "Ele não voltou ao começo.");
+        Assert.AreEqual(EstadoDoHomem.Patrulhando, homem.Estado);
+        Assert.IsTrue(player.GetComponent<FirstPersonController>().enabled, "Ela não volta a andar.");
+        Assert.IsTrue(player.GetComponent<Interacao>().enabled && esconder.enabled, "Ela não volta a interagir.");
+        Assert.IsTrue(inventario.Tem(TipoDeItem.ChaveDoPortaozinho), "Perdeu a chave.");
+        Assert.IsEmpty(legenda.text);
+        yield return new WaitForSeconds(1.7f);
+        Assert.AreEqual(0f, GameObject.Find("HUD/EscuroDaCaptura").GetComponent<CanvasGroup>().alpha, "A tela ficou escura.");
+
+        // 2ª captura: fim de jogo, e recomeçar devolve as duas chances.
+        player.GetComponent<FirstPersonController>().enabled = false;
+        yield return SerPegaNoCorredor();
+        Assert.IsTrue(tela.Ativa, "Deu uma terceira chance.");
         tela.Recomecar();
         yield return null;
         yield return null;
         Assert.Less(GameObject.FindWithTag("Player").transform.position.x, 4f, "Não acordou no quarto.");
         Assert.AreEqual(EstadoDoHomem.Patrulhando, Object.FindObjectOfType<Homem>().Estado);
+        Assert.IsFalse(Object.FindObjectOfType<SegundaChance>().JaFoiPega);
     }
 
     [UnityTest]
@@ -149,7 +170,7 @@ public class HomemIATests
 
         Time.timeScale = 3f;
         yield return EsperarEstado(EstadoDoHomem.Patrulhando, 20f);
-        Assert.IsFalse(tela.Ativa);
+        Assert.IsFalse(chance.JaFoiPega);
     }
 
     [UnityTest]
@@ -162,7 +183,30 @@ public class HomemIATests
 
         esconder.Entrar(Achar("Armario"));
         yield return EsperarEstado(EstadoDoHomem.Capturou, 5f);
-        Assert.IsTrue(tela.Ativa);
+
+        // Pega lá dentro, ela também acorda no quarto, e o armário fica livre para usar de novo.
+        yield return EsperarAcordar();
+        Assert.IsNull(esconder.Lugar, "Continuou presa no armário.");
+        Assert.IsFalse(Achar("Armario").Ocupado);
+        Assert.Less(Vector3.Distance(new Vector3(2.3f, 0.17f, 1.2f), player.transform.position), 0.3f);
+        Assert.IsTrue(controller.enabled);
+    }
+
+    IEnumerator SerPegaNoCorredor()
+    {
+        Colocar(5.5f, 2f);
+        agente.Warp(new Vector3(5.5f, 0f, 8f));
+        homem.transform.forward = Vector3.back;
+        yield return EsperarEstado(EstadoDoHomem.Perseguindo, 2f);
+        Assert.IsFalse(tela.Ativa || chance.EmCena, "Capturou de longe.");
+        yield return EsperarEstado(EstadoDoHomem.Capturou, 5f);
+    }
+
+    IEnumerator EsperarAcordar()
+    {
+        float limite = Time.time + 10f;
+        while (chance.EmCena && Time.time < limite) yield return null;
+        Assert.IsFalse(chance.EmCena, "Não acordou.");
     }
 
     IEnumerator EsperarEstado(EstadoDoHomem estado, float segundos)

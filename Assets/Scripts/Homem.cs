@@ -11,6 +11,7 @@ public class Homem : MonoBehaviour
 {
     [SerializeField] Esconder jogadora;
     [SerializeField] TelaFinal tela;
+    [SerializeField] SegundaChance chance;
     [SerializeField] Animator animator;
 
     [Header("Patrulha")]
@@ -45,7 +46,8 @@ public class Homem : MonoBehaviour
     int proximoPonto, pontosVisitados;
     float esperarAte, notando, viuEm = -99f, fimDaBusca, portaAte;
     bool esperando, bebendo, investigando; // investigando: a caminho de um barulho
-    Vector3 ultimoLugar;
+    Vector3 ultimoLugar, lugarInicial;
+    Quaternion viradoInicial;
     Ursinho urso; // o ursinho que fez o barulho (null = nenhum)
     float encararAte;
     Esconderijo lugarVisto; // esconderijo em que ele a viu entrar
@@ -57,6 +59,8 @@ public class Homem : MonoBehaviour
     {
         agente = GetComponent<NavMeshAgent>();
         visao = GetComponent<VisaoDoHomem>();
+        lugarInicial = transform.position;
+        viradoInicial = transform.rotation;
     }
 
     void Start() => IrAoProximoPonto();
@@ -166,14 +170,28 @@ public class Homem : MonoBehaviour
         Estado = EstadoDoHomem.Capturou;
         agente.ResetPath();
         agente.velocity = Vector3.zero; // para na hora; freando aos poucos, ele atravessaria a menina
-        jogadora.enabled = false;
-        tela.Mostrar(jogadora.GetComponent<Interacao>(), "\"Achei você, my honey\"");
+        jogadora.SerPega();
+        if (chance.JaFoiPega) tela.Mostrar(jogadora.GetComponent<Interacao>(), "Já era, mocinha. Fim de jogo.");
+        else chance.Usar();
         StartCoroutine(Encarar());
+    }
+
+    // Depois do aviso, ele volta para o quarto dele e recomeça a ronda, sem lembrar de nada.
+    public void VoltarAoComeco()
+    {
+        agente.Warp(lugarInicial); // Warp: o jeito certo de "teletransportar" um NavMeshAgent
+        transform.rotation = viradoInicial;
+        notando = 0f;
+        viuEm = -99f;
+        lugarVisto = null;
+        proximoPonto = 0;
+        IrAoProximoPonto();
     }
 
     // Os dois se viram um para o outro enquanto a tela escurece. Nada além disso é mostrado.
     IEnumerator Encarar()
     {
+        cabeca.Alvo = jogadora.PontoDosOlhos; // ela é pequena: ele abaixa a cabeça para olhá-la
         for (float t = 0f; t < 1f; t += Time.deltaTime)
         {
             Vector3 d = jogadora.transform.position - transform.position;

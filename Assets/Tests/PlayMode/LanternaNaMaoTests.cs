@@ -126,7 +126,7 @@ public class LanternaNaMaoTests
         Colocar(7f, 4.75f, -2.1f); // aqui não há parede atrás dela
         player.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
         yield return new WaitForSeconds(0.5f);
-        Assert.IsTrue(Physics.Raycast(luz.transform.position, luz.transform.forward, out RaycastHit protecao, 1.2f, 1 << 2)
+        Assert.IsTrue(Physics.Raycast(luz.transform.position, luz.transform.forward, out RaycastHit protecao, 1.2f, 1 << 2, QueryTriggerInteraction.Ignore)
                       && protecao.collider.name.StartsWith("Protecao"), "O teste não mirou na proteção.");
         Assert.Greater(luz.intensity, cheia * 0.8f, "A proteção invisível enfraqueceu a luz.");
     }

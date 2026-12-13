@@ -60,6 +60,42 @@ public class EscadaTests
             $"Ele parou em {homem.transform.position} e ela está em {player.transform.position}.");
     }
 
+    // Decisão do autor: as barras escondem a menina, tanto as de madeira quanto as de ferro.
+    [UnityTest]
+    public IEnumerator AsBarrasEscondemAMeninaMasOVaoAbertoNao()
+    {
+        var homem = Object.FindObjectOfType<Homem>();
+        var visao = homem.GetComponent<VisaoDoHomem>();
+        homem.enabled = false; // só a visão interessa aqui
+        homem.GetComponent<NavMeshAgent>().enabled = false;
+
+        // Homem no corredor, menina no alto da escada, atrás da grade de madeira.
+        yield return Posicionar(homem, new Vector3(4.6f, 0f, 4.2f), new Vector3(7.35f, -0.1f, 3.35f));
+        Assert.IsFalse(visao.Ve(player.GetComponent<Esconder>()), "Viu por entre as barras de madeira.");
+
+        // Homem na sala, menina no meio da escada, atrás do corrimão de ferro, degrau por degrau.
+        for (float z = 4.3f; z <= 5.31f; z += 0.1f)
+        {
+            float altura = -(z - 3.2f) / 0.27f * 0.25f;
+            yield return Posicionar(homem, new Vector3(4.6f, Terreo, z), new Vector3(7.35f, altura, z));
+            Assert.IsFalse(visao.Ve(player.GetComponent<Esconder>()), $"Viu por entre as barras de ferro em z = {z}.");
+        }
+
+        // Prova de que o teste enxerga: sem nada no meio, ele vê.
+        yield return Posicionar(homem, new Vector3(4.6f, Terreo, 2f), new Vector3(7.35f, Terreo, 2f));
+        Assert.IsTrue(visao.Ve(player.GetComponent<Esconder>()), "Não viu a menina em campo aberto.");
+    }
+
+    IEnumerator Posicionar(Homem homem, Vector3 dele, Vector3 dela)
+    {
+        controller.enabled = false;
+        player.transform.position = dela;
+        Vector3 d = dela - dele;
+        homem.transform.SetPositionAndRotation(dele, Quaternion.LookRotation(new Vector3(d.x, 0f, d.z)));
+        Physics.SyncTransforms();
+        yield return null;
+    }
+
     IEnumerator EntrarNoVao()
     {
         controller.enabled = false;

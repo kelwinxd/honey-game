@@ -1,0 +1,21 @@
+[Script Info]
+PlayResX: 960
+PlayResY: 540
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
+Style: Fala,Segoe UI,26,&H00FFFFFF,&H00000000,&H00000000,0,0,1,2,0,2,40,40,30
+Style: Som,Segoe UI,21,&H00C8C8C8,&H00000000,&H00000000,0,1,1,2,0,2,40,40,30
+Style: Marca,Segoe UI,14,&H70FFFFFF,&H80000000,&H00000000,0,0,1,1,0,9,16,16,12
+Style: Titulo,Segoe Script,66,&H00DCE6F0,&H00101010,&H00000000,0,0,1,2,0,5,40,40,30
+[Events]
+Format: Layer, Start, End, Style, Text
+Dialogue: 0,0:00:00.00,0:00:47.50,Marca,RASCUNHO
+Dialogue: 0,0:00:00.50,0:00:03.50,Fala,Mãe: Você... você bebeu de novo.
+Dialogue: 0,0:00:03.60,0:00:04.50,Som,[um prato quebra]
+Dialogue: 0,0:00:04.60,0:00:06.10,Fala,Homem: Fala baixo!
+Dialogue: 0,0:00:17.80,0:00:20.90,Fala,Mãe: A gente vai embora. Eu e ela.
+Dialogue: 0,0:00:21.70,0:00:23.80,Fala,Homem: Ninguém sai dessa casa.
+Dialogue: 0,0:00:24.40,0:00:26.40,Som,[silêncio]
+Dialogue: 0,0:00:27.20,0:00:28.90,Fala,Mãe: Foge, filha!
+Dialogue: 0,0:00:37.10,0:00:39.40,Fala,Homem: Achei você, my honey.
+Dialogue: 0,0:00:44.40,0:00:47.50,Titulo,{\fad(900,0)}My Honey

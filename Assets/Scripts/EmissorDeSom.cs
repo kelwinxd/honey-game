@@ -12,13 +12,13 @@ public class EmissorDeSom : MonoBehaviour
 
     void Awake() => fonte = GetComponent<AudioSource>();
 
-    public void Tocar(AudioClip som)
+    public void Tocar(AudioClip som, float volume = 1f)
     {
         if (som == null) return; // som opcional: sem arquivo, fica em silêncio
 
         // Um tom um pouco diferente a cada vez, para não soar repetido.
         fonte.pitch = Random.Range(1f - variacaoDoTom, 1f + variacaoDoTom);
-        fonte.PlayOneShot(som);
+        fonte.PlayOneShot(som, volume);
         UltimoSom = som;
     }
 

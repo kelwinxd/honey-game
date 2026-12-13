@@ -16,6 +16,8 @@ from pathlib import Path
 
 PASTA = Path(__file__).parent
 API = "https://api.elevenlabs.io/v1"
+# De 0 a 1. Alto: voz firme, sempre igual, e meio robótica. Baixo: oscila, respira e muda a cada tomada.
+ESTABILIDADE = 0.2
 ESCOLHIDAS = PASTA / "vozes_escolhidas.json"  # personagem -> código da voz na conta
 
 # A descrição é em inglês porque o modelo de criação de voz a entende melhor. As falas são em português.
@@ -30,10 +32,10 @@ PERSONAGENS = {
     },
     "mae": {
         "descricao": "A Brazilian woman in her early thirties, native Brazilian Portuguese speaker. Warm, "
-                     "gentle, tired voice, slightly breathy, holding back fear. Natural and intimate. "
+                     "gentle, tired voice, slightly breathy. Natural and intimate, never theatrical. "
                      "Perfect audio quality.",
-        "texto": "[upset] Você bebeu de novo. [crying] A gente vai embora. Eu e ela, hoje mesmo. "
-                 "Você não encosta mais em ninguém dessa casa. [shouting] Foge, filha! Corre!",
+        "texto": "[warmly] Boa noite, meu amor. Deixei o seu copo de leite na mesa. [sighs] Hoje o dia foi comprido... "
+                 "[worried] Você ouviu esse barulho lá fora? [shouting] Filha! Vem pra dentro, depressa!",
     },
 }
 
@@ -107,6 +109,7 @@ def falar(nome, arquivo, texto):
         "model_id": "eleven_v4",
         "text": texto,
         "language_code": "pt",
+        "voice_settings": {"stability": ESTABILIDADE, "similarity_boost": 0.75},
     })
     destino = PASTA / "Falas"
     destino.mkdir(exist_ok=True)

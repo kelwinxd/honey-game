@@ -21,8 +21,10 @@ public class Porta : MonoBehaviour, IInteragivel
     [SerializeField] AudioClip somAbrir;
     [SerializeField] AudioClip somFechar;
     [SerializeField] AudioClip somTrancada;
+    [SerializeField] AudioClip somDestrancar; // a chave girando; só nas portas com chave
 
     bool movendo;
+    bool girarChave; // acabou de usar a chave: ela gira antes de a porta abrir
 
     public bool Aberta { get; private set; }
     public bool Trancada => trancada || TrancasFechadas > 0;
@@ -51,6 +53,12 @@ public class Porta : MonoBehaviour, IInteragivel
         movendo = true;
         float espera = Aberta ? 0f : EsperaDaMao(jogador, false);
         if (espera > 0f) yield return new WaitForSeconds(espera);
+        if (girarChave && somDestrancar != null)
+        {
+            TocarSom(somDestrancar);
+            yield return new WaitForSeconds(somDestrancar.length * 0.8f);
+        }
+        girarChave = false;
         yield return Girar();
     }
 
@@ -84,6 +92,7 @@ public class Porta : MonoBehaviour, IInteragivel
             return false;
         }
         trancada = false;
+        girarChave = true;
         return true;
     }
 

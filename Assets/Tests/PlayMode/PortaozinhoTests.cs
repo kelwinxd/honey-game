@@ -92,7 +92,7 @@ public class PortaozinhoTests
 
         Colocar(7.2f, 2f);
         portaozinho.Interagir(interacao);
-        yield return new WaitForSeconds(1.2f);
+        yield return new WaitForSeconds(2.4f); // a mão, a chave girando e o portão
         Assert.IsTrue(portaozinho.Aberta);
         Assert.IsFalse(tela.Ativa, "A tela final apareceu cedo demais.");
 

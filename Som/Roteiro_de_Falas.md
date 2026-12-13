@@ -6,6 +6,8 @@ Origem: **design** = já estava no documento ou no jogo; **nova** = proposta, fa
 ## As vozes
 
 Homem: voz A2 do ElevenLabs, 1 semitom mais grave, sem sussurro (aprovada em 2026-12-13). Áudios em `Som/Homem`.
+Mãe: voz A2, no tom original. Áudios em `Som/Mae`.
+As duas com estabilidade 0,2, para não soarem robóticas.
 
 | Personagem | Como é |
 | --- | --- |
@@ -19,21 +21,21 @@ Homem: voz A2 do ElevenLabs, 1 semitom mais grave, sem sussurro (aprovada em 202
 | --- | --- | --- | --- |
 | Honey1 | Patrulhando | [calm, low voice] My honey... | design |
 | Honey2 | Patrulhando, chamando | [calling out softly] My honey? | design |
-| Honey3 | Patrulhando, quase cantando | [slow, sing-song] My... honey... | design |
-| Patrulha2 | Patrulhando | [calm, low voice] Tá tarde pra criança ficar de pé. | nova |
+| Honey3 | Patrulhando, quase cantando | [slow, sing-song, slurred] My... honey... | design |
+| Patrulha2 | Patrulhando | [drunk, low voice] Tá tarde... pra criança ficar de pé. | nova |
 | Barulho1 | Ouviu um barulho | [suspicious, low voice] Quem tá aí? | nova |
-| Barulho2 | Ouviu um barulho | [calm, low voice] Eu ouvi você, my honey. | nova |
-| Viu1 | Começa a perseguir | [angry] Volta aqui! | nova |
-| Viu2 | Começa a perseguir | [angry] Aí está você! | nova |
-| Procura1 | Perdeu a menina de vista | [calm, low voice] Cadê você, my honey? | nova |
-| Urso1 | Encarando o ursinho | [quietly, confused] Esse ursinho... | nova |
+| Barulho2 | Ouviu um barulho | [low voice, chuckles] Eu ouvi você, my honey. | nova |
+| Viu1 | Começa a perseguir | [angry, hoarse] Volta aqui! | nova |
+| Viu2 | Começa a perseguir | [angry, hoarse] Aí está você! | nova |
+| Procura1 | Perdeu a menina de vista | [low voice, losing patience] Cadê você, my honey? | nova |
+| Urso1 | Encarando o ursinho | [confused, low voice] Esse ursinho... | nova |
 
 ## O Homem, nas capturas
 
 | Arquivo | Quando toca | Fala | Origem |
 | --- | --- | --- | --- |
-| Aviso | 1ª captura | [quietly, threatening] Se eu ver você perambulando por aí de novo, já era. Entendeu, mocinha? | design |
-| Fim | 2ª captura | [quietly] Já era, mocinha. | design |
+| Aviso | 1ª captura | [low voice, barely holding back anger] Se eu ver você perambulando por aí de novo, já era. Entendeu, mocinha? | design |
+| Fim | 2ª captura | [low voice, tired] Já era, mocinha. | design |
 
 O aviso gravado dura 5,3 s. Em `SegundaChance`, `segundosDaFala` precisa subir de 4,5 para 5,5, senão a tela escurece antes do fim.
 
@@ -41,11 +43,11 @@ O aviso gravado dura 5,3 s. Em `SegundaChance`, `segundosDaFala` precisa subir d
 
 | Arquivo | Tempo | Quem | Fala | Origem |
 | --- | --- | --- | --- | --- |
-| Briga1 | 0 a 6 s, abafada | Mãe | [upset] Você bebeu de novo. | nova |
-| Briga2 | 0 a 6 s, abafada | Homem | [angry] Fala baixo! | nova |
-| Briga3 | 17 a 24 s | Mãe | [crying] A gente vai embora. Eu e ela. | nova |
-| Briga4 | 17 a 24 s | Homem | [cold, quiet] Ninguém sai dessa casa. | nova |
-| Foge | 27 a 29 s | Mãe | [shouting] Foge, filha! | design |
+| Briga1 | 0 a 6 s, abafada | Mãe | [upset, voice trembling] Você... você bebeu de novo. | nova |
+| Briga2 | 0 a 6 s, abafada | Homem | [angry, drunk] Fala baixo! | nova |
+| Briga3 | 17 a 24 s | Mãe | [crying, voice breaking] A gente vai embora. Eu e ela. | nova |
+| Briga4 | 17 a 24 s | Homem | [cold, low voice] Ninguém sai dessa casa. | nova |
+| Foge | 27 a 29 s | Mãe | [shouting, desperate] Foge, filha! | design |
 | Achei | 39 a 41 s | Homem | [calm, low voice] Achei você, my honey. | design |
 
 ## A menina (sem palavras)

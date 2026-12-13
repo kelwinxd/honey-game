@@ -16,8 +16,9 @@ public class SegundaChance : MonoBehaviour
     [SerializeField, TextArea] string frase =
         "\"Se eu ver você perambulando por aí de novo, já era. Entendeu, mocinha?\"";
     [SerializeField] EmissorDeSom boca;
-    [SerializeField] AudioClip voz; // por enquanto um resmungo; troque aqui pela frase gravada
-    [SerializeField] float segundosDaFala = 4.5f;
+    [SerializeField] AudioClip voz;      // a frase acima, gravada
+    [SerializeField] AudioClip vozDoFim; // na segunda captura
+    [SerializeField] float segundosDaFala = 5.5f; // a gravação dura 5,3 s: a tela só escurece depois
 
     [Header("Escurecer e acordar")]
     [SerializeField] float segundosEscurecendo = 0.8f;
@@ -45,6 +46,9 @@ public class SegundaChance : MonoBehaviour
         StartCoroutine(AvisarEAcordar());
     }
 
+    // Segunda captura: quem mostra o fim de jogo é a TelaFinal; aqui é só a voz dele.
+    public void DizerFim() => boca.Falar(vozDoFim);
+
     // Uma corrotina é uma lista de passos com esperas no meio: lê-se de cima para baixo.
     IEnumerator AvisarEAcordar()
     {
@@ -52,7 +56,7 @@ public class SegundaChance : MonoBehaviour
         Controles(false);
 
         legenda.text = frase;
-        boca.Tocar(voz);
+        boca.Falar(voz);
         yield return new WaitForSeconds(segundosDaFala);
 
         yield return Mudar(0f, 1f, segundosEscurecendo);

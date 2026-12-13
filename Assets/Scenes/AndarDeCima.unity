@@ -61411,8 +61411,9 @@ MonoBehaviour:
   frase: "\"Se eu ver voc\xEA perambulando por a\xED de novo, j\xE1 era. Entendeu,
     mocinha?\""
   boca: {fileID: 677106175}
-  voz: {fileID: 8300000, guid: 8129a922ccc28d344a445f0b97f22347, type: 3}
-  segundosDaFala: 4.5
+  voz: {fileID: 8300000, guid: c78e2fa3673fdf04ca7fe6abca751577, type: 3}
+  vozDoFim: {fileID: 8300000, guid: ed994ee51e7bf1e43b461e0ec3450493, type: 3}
+  segundosDaFala: 5.5
   segundosEscurecendo: 0.8
   segundosNoEscuro: 1.2
   segundosClareando: 1.5
@@ -64646,6 +64647,21 @@ MonoBehaviour:
   pausaPatrulhando: {x: 7, y: 14}
   pausaProcurando: {x: 4, y: 7}
   pausaPerseguindo: {x: 4, y: 6}
+  falasPatrulhando:
+  - {fileID: 8300000, guid: 59986c05418b9224a893169e4f9764b0, type: 3}
+  - {fileID: 8300000, guid: 998945d4b64fe8247958018de08b5b8d, type: 3}
+  - {fileID: 8300000, guid: ded0d702d3f42b148967ae9371df2281, type: 3}
+  - {fileID: 8300000, guid: 5906b414b049366498c5464dd10c4198, type: 3}
+  falasDeBarulho:
+  - {fileID: 8300000, guid: 00371c4710d2c1e4f9f870b0abd2f464, type: 3}
+  - {fileID: 8300000, guid: ef37756f7b0d1f147b06784c3e1eca2c, type: 3}
+  falasAoVer:
+  - {fileID: 8300000, guid: 6c38f1f6ecee4f841ab4699535a4d6de, type: 3}
+  - {fileID: 8300000, guid: 533df41d8d0fdf64f9b0729f4dd62376, type: 3}
+  falasAoPerder:
+  - {fileID: 8300000, guid: 9363af714ea38454da89a4569aaed7d2, type: 3}
+  falasDoUrso:
+  - {fileID: 8300000, guid: 7b09891bb4cf8154ebef9b934157116f, type: 3}
   goles:
   - {fileID: 8300000, guid: 2eb71b24525eefd4089b7ce3a5d2663f, type: 3}
   - {fileID: 8300000, guid: 9eced353a02d96049869279be0ebab37, type: 3}

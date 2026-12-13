@@ -55,6 +55,7 @@ public class Homem : MonoBehaviour
 
     public EstadoDoHomem Estado { get; private set; }
     public bool Encarando { get; private set; } // parado, olhando para o ursinho
+    public bool Investigando => investigando;   // a caminho de um barulho que ouviu
 
     void Awake()
     {
@@ -173,7 +174,11 @@ public class Homem : MonoBehaviour
         agente.velocity = Vector3.zero; // para na hora; freando aos poucos, ele atravessaria a menina
         if (lugarVisto == null) Recuar();
         jogadora.SerPega();
-        if (chance.JaFoiPega) tela.Mostrar(jogadora.GetComponent<Interacao>(), "Já era, mocinha. Fim de jogo.");
+        if (chance.JaFoiPega)
+        {
+            chance.DizerFim();
+            tela.Mostrar(jogadora.GetComponent<Interacao>(), "Já era, mocinha. Fim de jogo.");
+        }
         else chance.Usar();
         StartCoroutine(Encarar());
     }

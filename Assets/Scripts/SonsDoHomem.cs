@@ -22,6 +22,13 @@ public class SonsDoHomem : MonoBehaviour
     [SerializeField] Vector2 pausaProcurando = new Vector2(4f, 7f);
     [SerializeField] Vector2 pausaPerseguindo = new Vector2(4f, 6f);
 
+    [Header("Falas gravadas")]
+    [SerializeField] AudioClip[] falasPatrulhando; // os "my honey"; revezam com os resmungos
+    [SerializeField] AudioClip[] falasDeBarulho;   // ouviu alguma coisa
+    [SerializeField] AudioClip[] falasAoVer;       // começou a perseguir
+    [SerializeField] AudioClip[] falasAoPerder;    // perdeu a menina de vista
+    [SerializeField] AudioClip[] falasDoUrso;      // encarando o ursinho
+
     [Header("Beber")]
     [SerializeField] AudioClip[] goles;
     [SerializeField] float[] segundosDosGoles = { 1.6f, 2f, 2.3f }; // momentos da animação
@@ -36,7 +43,11 @@ public class SonsDoHomem : MonoBehaviour
     Transform ouvido;
     bool esquerdoNoAr, direitoNoAr;
     EstadoDoHomem estadoAntes;
+    bool investigavaAntes, encaravaAntes;
     float proximaFala;
+    AudioClip[] reacao;  // o que aconteceu agora há pouco pede uma destas falas (null = nada)
+    AudioClip ultimaFala;
+    bool vezDaFala;      // na patrulha: um resmungo, uma fala, um resmungo...
     int golesDados;
 
     public int PassosDados { get; private set; }
@@ -98,26 +109,62 @@ public class SonsDoHomem : MonoBehaviour
 
     void Falar(bool bebendo)
     {
+        Reagir();
+        // De boca cheia ele não fala: espera terminar o gole.
+        if (homem.Estado == EstadoDoHomem.Capturou || bebendo || Time.time < proximaFala) return;
+
         EstadoDoHomem estado = homem.Estado;
-        bool mudou = estado != estadoAntes;
-        estadoAntes = estado;
-
-        if (estado == EstadoDoHomem.Capturou) return;
-        if (mudou && estado == EstadoDoHomem.Perseguindo) proximaFala = 0f; // ele a viu: reage na hora
-        if (Time.time < proximaFala) return;
-
         Vector2 pausa = estado == EstadoDoHomem.Perseguindo ? pausaPerseguindo
                       : estado == EstadoDoHomem.Procurando ? pausaProcurando
                       : pausaPatrulhando;
         proximaFala = Time.time + Random.Range(pausa.x, pausa.y);
 
-        // De boca cheia ele não fala: espera a próxima vez.
-        if (!bebendo) boca.Tocar(Sortear(estado == EstadoDoHomem.Perseguindo ? bravo : resmungos, boca.UltimoSom));
+        if (reacao != null) Dizer(reacao);
+        else if (estado == EstadoDoHomem.Patrulhando && vezDaFala) Dizer(falasPatrulhando);
+        else
+        {
+            boca.Tocar(Sortear(estado == EstadoDoHomem.Perseguindo ? bravo : resmungos, boca.UltimoSom));
+            vezDaFala = true;
+        }
+        reacao = null;
+    }
+
+    // Compara com o quadro anterior: só reage no momento em que algo muda.
+    void Reagir()
+    {
+        EstadoDoHomem estado = homem.Estado;
+        if (estado != estadoAntes)
+        {
+            reacao = null; // a reação antiga não vale mais
+            if (estado == EstadoDoHomem.Perseguindo) Preparar(falasAoVer, 0f); // ele a viu: reage na hora
+            else if (estadoAntes == EstadoDoHomem.Perseguindo && estado == EstadoDoHomem.Procurando) Preparar(falasAoPerder, 1f);
+            else if (estadoAntes == EstadoDoHomem.Capturou) proximaFala = Time.time + 4f; // ela acabou de acordar
+        }
+        if (homem.Investigando && !investigavaAntes) Preparar(falasDeBarulho, 0.5f);
+        if (homem.Encarando && !encaravaAntes) Preparar(falasDoUrso, 1f);
+
+        estadoAntes = estado;
+        investigavaAntes = homem.Investigando;
+        encaravaAntes = homem.Encarando;
+    }
+
+    void Preparar(AudioClip[] falas, float espera)
+    {
+        reacao = falas;
+        proximaFala = Time.time + espera;
+    }
+
+    void Dizer(AudioClip[] falas)
+    {
+        ultimaFala = Sortear(falas, ultimaFala);
+        boca.Falar(ultimaFala);
+        vezDaFala = false;
     }
 
     void AbafarAtrasDeParede()
     {
-        Abafado = Physics.Linecast(boca.transform.position, ouvido.position, bloqueiam, QueryTriggerInteraction.Ignore);
+        // Ao pegar a menina, a voz soa limpa, mesmo com um móvel entre os dois.
+        Abafado = homem.Estado != EstadoDoHomem.Capturou && Physics.Linecast(boca.transform.position, ouvido.position, bloqueiam, QueryTriggerInteraction.Ignore);
 
         // O filtro corta os sons agudos, como uma parede de verdade. A mudança é gradual.
         float alvo = Abafado ? tomAbafado : tomLivre;

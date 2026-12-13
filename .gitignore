@@ -55,3 +55,12 @@ desktop.ini
 # Cópias de segurança automáticas do Blender
 *.blend1
 *.blend2
+
+# Chaves secretas (nunca vao para o GitHub)
+.env
+.env.*
+
+# Rascunhos de voz, so para comparar de ouvido
+Som/Opcoes/
+Som/Comparar/
+__pycache__/

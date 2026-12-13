@@ -64,7 +64,7 @@ public class SonsDoHomemTests
     }
 
     [UnityTest]
-    public IEnumerator ResmungaPatrulhandoEFicaBravoAoVerAMenina()
+    public IEnumerator ResmungaPatrulhandoEGritaAoVerAMenina()
     {
         yield return new WaitForSeconds(3.5f);
         StringAssert.StartsWith("Resmungo", boca.UltimoSom.name);
@@ -75,8 +75,73 @@ public class SonsDoHomemTests
         float limite = Time.time + 2f;
         while (homem.Estado != EstadoDoHomem.Perseguindo && Time.time < limite) yield return null;
         yield return null;
-        StringAssert.StartsWith("Bravo", boca.UltimoSom.name);
+        StringAssert.StartsWith("Viu", boca.UltimoSom.name);
+
+        // Ela some da frente dele: ele chama por ela.
+        Colocar(0.8f, 4.2f);
+        yield return new WaitForSeconds(0.6f);
+        player.GetComponent<Esconder>().Entrar(Object.FindObjectsOfType<Esconderijo>().First(e => e.name == "Armario"));
+        yield return EsperarSom("Procura", 5f);
     }
+
+    [UnityTest]
+    public IEnumerator PatrulhandoEleChamaMyHoneyNoTomGravado()
+    {
+        player.GetComponent<Esconder>().Entrar(Object.FindObjectsOfType<Esconderijo>().First(e => e.name == "Armario"));
+        Time.timeScale = 4f;
+        float limite = Time.time + 60f;
+        while (!Disse("Honey") && !Disse("Patrulha") && Time.time < limite) yield return null;
+        Assert.IsTrue(Disse("Honey") || Disse("Patrulha"), "Um minuto de patrulha sem falar nada.");
+        Assert.AreEqual(1f, boca.GetComponent<AudioSource>().pitch, "A fala mudou de tom.");
+    }
+
+    [UnityTest]
+    public IEnumerator OuvindoUmBarulhoElePergunta()
+    {
+        player.GetComponent<Esconder>().Entrar(Object.FindObjectsOfType<Esconderijo>().First(e => e.name == "Armario"));
+        homem.Ouvir(new Vector3(5.5f, 0f, 3.5f), 50f);
+        Assert.IsTrue(homem.Investigando);
+        yield return EsperarSom("Barulho", 3f);
+    }
+
+    [UnityTest]
+    public IEnumerator NasCapturasAFalaTocaInteiraAntesDeEscurecer()
+    {
+        var chance = Object.FindObjectOfType<SegundaChance>();
+        var escuro = GameObject.Find("HUD/EscuroDaCaptura").GetComponent<CanvasGroup>();
+        yield return SerPega();
+        Assert.IsTrue(chance.JaFoiPega);
+        Assert.AreEqual("Aviso", boca.UltimoSom.name);
+        yield return new WaitForSeconds(boca.UltimoSom.length - 0.1f);
+        Assert.AreEqual(0f, escuro.alpha, "A tela escureceu no meio da fala.");
+        Assert.AreEqual("Aviso", boca.UltimoSom.name, "Outro som tomou o lugar do aviso.");
+        Assert.IsFalse(sons.Abafado);
+
+        float limite = Time.time + 8f;
+        while (chance.EmCena && Time.time < limite) yield return null;
+        player.GetComponent<FirstPersonController>().enabled = false;
+        yield return SerPega();
+        Assert.AreEqual("Fim", boca.UltimoSom.name);
+    }
+
+    IEnumerator SerPega()
+    {
+        Colocar(5.5f, 3.5f);
+        agente.Warp(new Vector3(5.5f, 0f, 6f));
+        homem.transform.forward = Vector3.back;
+        float limite = Time.time + 8f;
+        while (homem.Estado != EstadoDoHomem.Capturou && Time.time < limite) yield return null;
+        Assert.AreEqual(EstadoDoHomem.Capturou, homem.Estado, "Ele não a pegou.");
+    }
+
+    IEnumerator EsperarSom(string nome, float segundos)
+    {
+        float limite = Time.time + segundos;
+        while (!Disse(nome) && Time.time < limite) yield return null;
+        Assert.IsTrue(Disse(nome), $"Esperava uma fala {nome}; a última foi {boca.UltimoSom?.name}.");
+    }
+
+    bool Disse(string nome) => boca.UltimoSom != null && boca.UltimoSom.name.StartsWith(nome);
 
     [UnityTest]
     public IEnumerator OsGolesSoamQuandoAGarrafaEstaNaBoca()

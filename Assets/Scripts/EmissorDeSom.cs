@@ -21,4 +21,14 @@ public class EmissorDeSom : MonoBehaviour
         fonte.PlayOneShot(som);
         UltimoSom = som;
     }
+
+    // Uma fala com palavras: sempre no tom gravado, e corta a anterior para ele não falar por cima de si mesmo.
+    public void Falar(AudioClip fala)
+    {
+        if (fala == null) return;
+        fonte.Stop();
+        fonte.pitch = 1f;
+        fonte.PlayOneShot(fala);
+        UltimoSom = fala;
+    }
 }

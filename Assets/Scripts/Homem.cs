@@ -56,6 +56,7 @@ public class Homem : MonoBehaviour
     public EstadoDoHomem Estado { get; private set; }
     public bool Encarando { get; private set; } // parado, olhando para o ursinho
     public bool Investigando => investigando;   // a caminho de um barulho que ouviu
+    public bool Manso { get; private set; }     // modo de exploração: fica parado bebendo e não persegue
 
     void Awake()
     {
@@ -76,6 +77,13 @@ public class Homem : MonoBehaviour
             return;
         }
 
+        if (Manso && Estado != EstadoDoHomem.Capturou)
+        {
+            SoBeber();
+            Animar();
+            return; // daqui para baixo é que ele vê, ouve e anda
+        }
+
         bool ve = visao.Ve(jogadora);
         if (Encarando && Vector3.Distance(transform.position, jogadora.transform.position) > percebeEncarando)
             ve = false; // distraído: é a chance de ela fugir
@@ -94,6 +102,29 @@ public class Homem : MonoBehaviour
 
         AbrirPortaNoCaminho();
         Animar();
+    }
+
+    // ---------- Modo de exploração (só para quem faz o jogo) ----------
+
+    public void FicarManso(bool manso)
+    {
+        if (Manso == manso) return;
+        Manso = manso;
+        animator.ResetTrigger("Beber");
+        // No meio de uma captura, quem o leva de volta é a SegundaChance.
+        if (Estado == EstadoDoHomem.Capturou) return;
+        VoltarAoComeco();
+        if (manso) transform.Rotate(0f, 180f, 0f); // ele começa virado para a parede: aqui, vira para o quarto
+    }
+
+    void SoBeber()
+    {
+        agente.isStopped = true;
+        agente.velocity = Vector3.zero;
+        bool parado = animator.GetCurrentAnimatorStateInfo(0).IsName("Locomocao") && !animator.IsInTransition(0);
+        if (!parado || Time.time < esperarAte) return;
+        animator.SetTrigger("Beber");
+        esperarAte = Time.time + 7f; // a animação dura 5 s; sobram 2 s de descanso
     }
 
     // ---------- Patrulhar ----------
@@ -233,7 +264,7 @@ public class Homem : MonoBehaviour
     // Um barulho na casa. Vendo a menina, ele não se distrai.
     public void Ouvir(Vector3 lugar, float alcance, Ursinho deQuem = null)
     {
-        if (!isActiveAndEnabled || tela.Ativa) return;
+        if (!isActiveAndEnabled || tela.Ativa || Manso) return;
         if (Estado == EstadoDoHomem.Perseguindo || Estado == EstadoDoHomem.Capturou) return;
         if (Vector3.Distance(transform.position, lugar) > alcance) return;
         if (!NavMesh.SamplePosition(lugar, out NavMeshHit chao, 2f, NavMesh.AllAreas)) return;

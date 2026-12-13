@@ -10,6 +10,7 @@ public class Esconderijo : MonoBehaviour, IInteragivel
     [SerializeField] float inclinacaoMaxima = 15f;
     [SerializeField] Transform[] folhas;        // portas que abrem na passagem (opcional)
     [SerializeField] float anguloDasFolhas = 70f;
+    [SerializeField] bool maosJuntoAoCorpo;     // lugar raso: o que ela segura atravessaria a porta
 
     [Header("Sons (opcionais)")]
     [SerializeField] EmissorDeSom emissor;
@@ -19,6 +20,7 @@ public class Esconderijo : MonoBehaviour, IInteragivel
     public Transform OlhosEscondidos => olhosEscondidos;
     public float GiroMaximo => giroMaximo;
     public float InclinacaoMaxima => inclinacaoMaxima;
+    public bool MaosJuntoAoCorpo => maosJuntoAoCorpo;
     public bool Ocupado { get; set; }
 
     public string Acao => Ocupado ? "sair" : acao;

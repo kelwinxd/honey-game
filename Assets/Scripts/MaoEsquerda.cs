@@ -27,7 +27,7 @@ public class MaoEsquerda : MonoBehaviour
     [SerializeField] float paraCima = 2f;
 
     Esconder esconder;
-    Vector3 lugarDaMao;
+    Vector3 lugarDaMao, ajusteAtual, recuo;
     Transform papel; // o bilhete que ela está lendo
     bool ocupada, estavaPreso;
 
@@ -50,6 +50,13 @@ public class MaoEsquerda : MonoBehaviour
         bool preso = Cursor.lockState == CursorLockMode.Locked;
         if (jogar.WasPressedThisFrame() && preso && estavaPreso) Jogar();
         estavaPreso = preso;
+    }
+
+    // No armário, ela abraça o ursinho junto ao corpo: esticado, ele atravessaria a porta.
+    void LateUpdate()
+    {
+        recuo = Vector3.Lerp(recuo, esconder.RecuoDasMaos, 15f * Time.deltaTime);
+        mao.transform.localPosition = lugarDaMao + ajusteAtual + recuo;
     }
 
     // ---------- Portas e janelas ----------
@@ -193,7 +200,8 @@ public class MaoEsquerda : MonoBehaviour
     void Mostrar(string clipe, float ritmo, Vector3 ajuste, bool pausado = false)
     {
         ocupada = true;
-        mao.transform.localPosition = lugarDaMao + ajuste;
+        ajusteAtual = ajuste;
+        mao.transform.localPosition = lugarDaMao + ajuste + recuo;
         mao.gameObject.SetActive(true);
         mao.updateMode = pausado ? AnimatorUpdateMode.UnscaledTime : AnimatorUpdateMode.Normal;
         mao.speed = ritmo;

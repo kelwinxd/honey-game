@@ -126,6 +126,56 @@ public class EsconderTests
         Assert.AreSame(Achar("Cama"), interacao.Alvo);
     }
 
+    // O armário é raso: a lanterna e o ursinho não podem aparecer do lado de fora da porta.
+    [UnityTest]
+    public IEnumerator NoArmarioALanternaEOUrsinhoNaoAtravessamAPorta()
+    {
+        var armario = Achar("Armario");
+        var lanterna = Object.FindObjectsOfType<ItemColetavel>().First(i => i.name.Contains("Lanterna"));
+        lanterna.Interagir(interacao);
+        var urso = Object.FindObjectOfType<Ursinho>();
+        Colocar(new Vector3(0.8f, 0.17f, 4.2f));
+        urso.Interagir(interacao);
+        yield return new WaitForSeconds(1.5f);
+        Assert.IsTrue(urso.NaMao);
+
+        esconder.Entrar(armario);
+        yield return new WaitForSeconds(1.2f);
+        Assert.IsTrue(esconder.Escondida);
+        const float porta = 5.27f; // o lado de dentro das folhas
+        foreach (float giro in new[] { -40f, 0f, 40f })
+        {
+            esconder.enabled = false; // para o teste escolher para onde ela olha
+            olhos.rotation = armario.OlhosEscondidos.rotation * Quaternion.Euler(12f, giro, 0f);
+            yield return new WaitForSeconds(0.5f);
+            var pecas = GameObject.FindWithTag("MainCamera").GetComponentsInChildren<Renderer>()
+                .Where(r => r is MeshRenderer || r is SkinnedMeshRenderer).ToArray();
+            Assert.Greater(pecas.Length, 2, "A lanterna e o urso deveriam estar com ela.");
+            foreach (var r in pecas)
+                Assert.Greater(Frente(r), porta, $"{r.name} atravessou a porta com a cabeça a {giro} graus.");
+        }
+        esconder.enabled = true;
+
+        // Ao sair, as mãos voltam ao lugar.
+        esconder.Sair();
+        yield return new WaitForSeconds(1.2f);
+        Assert.AreEqual(Vector3.zero, esconder.RecuoDasMaos);
+    }
+
+    // O canto da caixa da peça que está mais perto da porta.
+    static float Frente(Renderer r)
+    {
+        Bounds caixa = r.localBounds;
+        float menor = float.MaxValue;
+        for (int i = 0; i < 8; i++) // os 8 cantos: cada bit de i escolhe um lado
+        {
+            var lado = new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1);
+            Vector3 canto = caixa.center + Vector3.Scale(caixa.extents, lado);
+            menor = Mathf.Min(menor, r.transform.TransformPoint(canto).z);
+        }
+        return menor;
+    }
+
     IEnumerator EntrarESair(string nome, Vector3 pe, Vector3 mira, Bounds dentro)
     {
         var lugar = Achar(nome);

@@ -6,6 +6,7 @@ using UnityEngine;
 public class LanternaNaMao : MonoBehaviour
 {
     [SerializeField] Lanterna lanterna;
+    [SerializeField] Esconder esconder;
     [SerializeField] GameObject modelo;
     [SerializeField] Animator animator;
     [SerializeField] Transform brilho; // o tamanho dele é a força da luz: 1 = acesa, 0 = apagada
@@ -138,6 +139,7 @@ public class LanternaNaMao : MonoBehaviour
         if (Physics.SphereCast(olhos.position, 0.05f, olhos.forward, out RaycastHit parede, naMao.z + folga,
                                bloqueiam, QueryTriggerInteraction.Ignore))
             alvo.z = Mathf.Max(0f, parede.distance - folga);
+        if (esconder.RecuoDasMaos != Vector3.zero) alvo = naMao + esconder.RecuoDasMaos; // dentro do armário
 
         mao.transform.localPosition = Vector3.Lerp(mao.transform.localPosition, alvo, 15f * Time.deltaTime);
     }

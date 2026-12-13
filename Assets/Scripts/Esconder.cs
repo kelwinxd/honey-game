@@ -25,6 +25,10 @@ public class Esconder : MonoBehaviour
     // O Homem consulta estes valores.
     public bool Escondida => lugar != null && !movendo;
     public Esconderijo Lugar => lugar;
+
+    // As duas mãos consultam: vale desde que ela começa a entrar até acabar de sair.
+    public Vector3 RecuoDasMaos => lugar != null && lugar.MaosJuntoAoCorpo ? new Vector3(0f, -0.3f, -0.3f) : Vector3.zero;
+
     public Vector3 PontoDeEntrada => posicaoAntes; // onde ela estava ao entrar no esconderijo
     public Vector3 Olhos => olhos.position;
     public Transform PontoDosOlhos => olhos;

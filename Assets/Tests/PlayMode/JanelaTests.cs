@@ -89,6 +89,15 @@ public class JanelaTests
         }
     }
 
+    [Test]
+    public void LaForaApareceOCeuNoturno()
+    {
+        Assert.AreEqual(CameraClearFlags.Skybox, Camera.main.clearFlags, "A câmera não desenha o céu.");
+        Assert.IsNotNull(RenderSettings.skybox);
+        Assert.AreEqual("MyHoney/CeuNoturno", RenderSettings.skybox.shader.name);
+        Assert.IsTrue(RenderSettings.skybox.shader.isSupported, "A placa de vídeo não roda o shader.");
+    }
+
     static Transform Folha(Janela janela) =>
         janela.GetComponentsInChildren<Transform>().First(t => t.name == "FolhaBaixo");
 

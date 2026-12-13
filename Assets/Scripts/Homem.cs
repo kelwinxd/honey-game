@@ -30,6 +30,7 @@ public class Homem : MonoBehaviour
     [SerializeField] float segundosParaNotar = 0.6f;
     [SerializeField] float memoria = 0.8f; // ainda sabe onde ela está logo depois de perdê-la de vista
     [SerializeField] float alcanceDaCaptura = 0.9f;
+    [SerializeField] float distanciaMinima = 0.75f; // pegando a menina, não fica mais perto que isto
     [SerializeField] float segundosProcurando = 12f;
     [SerializeField] float raioDaBusca = 4f;
     [SerializeField] float segundosInvestigando = 7f; // depois de chegar a um barulho
@@ -170,10 +171,22 @@ public class Homem : MonoBehaviour
         Estado = EstadoDoHomem.Capturou;
         agente.ResetPath();
         agente.velocity = Vector3.zero; // para na hora; freando aos poucos, ele atravessaria a menina
+        if (lugarVisto == null) Recuar();
         jogadora.SerPega();
         if (chance.JaFoiPega) tela.Mostrar(jogadora.GetComponent<Interacao>(), "Já era, mocinha. Fim de jogo.");
         else chance.Usar();
         StartCoroutine(Encarar());
+    }
+
+    // Se o jogo engasgar, ele anda mais de meio metro num quadro só e para em cima dela: dá um passo atrás.
+    void Recuar()
+    {
+        Vector3 d = transform.position - jogadora.transform.position;
+        d.y = 0f;
+        float falta = distanciaMinima - d.magnitude;
+        if (falta <= 0f) return;
+        Vector3 rumo = d.sqrMagnitude > 0.0001f ? d.normalized : -transform.forward;
+        agente.Move(rumo * falta); // Move respeita paredes e móveis
     }
 
     // Depois do aviso, ele volta para o quarto dele e recomeça a ronda, sem lembrar de nada.

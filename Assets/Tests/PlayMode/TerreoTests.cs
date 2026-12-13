@@ -78,8 +78,14 @@ public class TerreoTests
         yield return IrAte(8.05f, 1.2f, "porta da frente");
         Assert.IsFalse(tela.Ativa, "A tela final apareceu dentro da casa.");
 
-        yield return IrAte(8.05f, -0.6f, "lado de fora");
-        yield return new WaitForSeconds(0.2f);
+        // Anda para fora até a tela final aparecer. Ela trava os controles, então não há um ponto exato.
+        player.transform.rotation = Quaternion.LookRotation(Vector3.back);
+        for (float t = 0f; t < 4f && !tela.Ativa; t += Time.deltaTime)
+        {
+            comandos.MoveInput(Vector2.up);
+            yield return null;
+        }
+        comandos.MoveInput(Vector2.zero);
         Assert.IsTrue(tela.Ativa, "Saiu pela porta da frente e a tela final não apareceu.");
     }
 

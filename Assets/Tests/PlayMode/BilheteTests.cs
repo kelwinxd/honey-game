@@ -70,6 +70,7 @@ public class BilheteTests
             Assert.AreEqual(1f, Time.timeScale, "O jogo continuou pausado.");
             Assert.IsFalse(AudioListener.pause, "O som continuou pausado.");
             Assert.IsTrue(player.GetComponent<FirstPersonController>().enabled, "Ela não volta a andar.");
+            FicarDiante(); // o controle da câmera voltou: um toque no mouse de verdade desviaria a mira
             yield return null;
             Assert.AreSame(bilhete, interacao.Alvo, "Não dá para reler.");
         }

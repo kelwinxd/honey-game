@@ -192,6 +192,23 @@ public class HomemIATests
         Assert.IsTrue(controller.enabled);
     }
 
+    // Simula o engasgo: de um quadro para o outro, ele aparece em cima da menina.
+    [UnityTest]
+    public IEnumerator SeOJogoEngasgarEleNaoParaEmCimaDela()
+    {
+        Colocar(5.5f, 2f);
+        agente.Warp(new Vector3(5.5f, 0f, 8f));
+        homem.transform.forward = Vector3.back;
+        yield return EsperarEstado(EstadoDoHomem.Perseguindo, 2f);
+        agente.Warp(new Vector3(5.5f, 0f, 2.2f));
+        homem.transform.forward = Vector3.back;
+        yield return EsperarEstado(EstadoDoHomem.Capturou, 2f);
+        yield return null;
+        Vector3 d = homem.transform.position - player.transform.position;
+        d.y = 0f;
+        Assert.Greater(d.magnitude, 0.6f, "Parou em cima da menina.");
+    }
+
     IEnumerator SerPegaNoCorredor()
     {
         Colocar(5.5f, 2f);
